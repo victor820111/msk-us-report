@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>肌骨超音波報告</title>
+<meta name="claude:search" content="骨骼肌肉超音波報告產生器。選部位與左右側，逐一點選結構正常或異常、病灶型態與量測，右側即時產生英文報告（Examination、Technique、Findings、Impression），可分段或整份複製貼上。也可記錄超音波導引注射、抽吸、鈣化沖洗、神經阻斷與脊椎介入。含肩、肘、腕、手指、髖、膝、踝、前足、大小腿、周邊神經與軟組織腫塊的掃描檢核。Musculoskeletal ultrasound (MSK US, RMSK style) structured report builder with scan checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#24365a;--mute:#546482;--line:#c6d3e6;--bline:#7e97bb;--nor:#1f62c4;--abn:#c9252b;--link:#1f62c4;--act:#1f62c4;--acton:#fff;--sel:#d5e6fc;--rule:#8fb2e2;--need:#b86a00;--sn:#1f62c4;--sa:#c9252b;--tip:#2f5590;--warn:#ffefc2;--warnink:#5a4100;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding:190px 0 84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::placeholder{color:var(--mute);opacity:1}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{background:var(--bg);border-bottom:2px solid var(--rule);color:var(--ink);position:sticky;top:0;z-index:5;padding:12px 20px 14px}
+.w{max-width:1500px;margin:auto}
+.top{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.2;margin:0 auto 0 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+header button{background:transparent;border:1px solid transparent;color:var(--ink);border-radius:6px;min-height:38px;padding:0 12px}
+header button:hover{border-color:var(--link)}
+header .ln{background:var(--card);border-color:var(--bline)}
+nav button[aria-selected=true]{background:var(--act);color:var(--acton);font-weight:700}
+nav i{font-style:normal;margin-left:5px;font-size:13px}
+.ex{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}
+header .seg button{background:var(--card);border:1px solid var(--bline);border-radius:0;margin-left:-1px;min-width:52px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+header .seg button[aria-pressed=true]{background:var(--act);color:var(--acton);font-weight:700;border-color:var(--act)}
+.need .seg{outline:2px solid var(--need);outline-offset:2px;border-radius:6px}
+.strip{display:flex;gap:3px 10px;flex:1 1 300px;align-items:center}
+.strip div{display:flex;gap:3px;flex:1}
+header .strip button{flex:1;min-height:22px;padding:0;border-radius:3px;background:var(--card);border:1px solid var(--bline)}
+header .strip button.x{background:transparent;border-style:dashed}
+header .strip button.n{background:var(--sn);border-color:var(--sn)}header .strip button.a{background:var(--sa);border-color:var(--sa)}
+#cnt{font-variant-numeric:tabular-nums;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,470px);gap:32px;max-width:1540px;margin:auto;padding:16px 20px 90px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;padding:6px 0}
+.row>b{font-weight:600;font-size:15px;color:var(--mute);padding-top:7px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.c{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:36px;padding:3px 11px;text-align:left}
+.c:hover{border-color:var(--link)}
+.c.on{background:var(--sel);border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:600}
+.c.r{border:2px solid var(--abn)}
+.gh{display:flex;align-items:baseline;gap:10px;border-top:2px solid var(--rule);padding-top:10px;margin-top:18px}
+h2{font-size:20px;line-height:1.2;margin:0}
+.gh small{color:var(--mute);font-size:14px;margin-right:auto}
+.gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:0 28px}
+.st{border-bottom:1px solid var(--line);padding:7px 0}
+.st.a{grid-column:1/-1}
+.sh{display:flex;align-items:center;gap:10px}
+.nm{flex:1;line-height:1.3}.nm b{font-weight:600;display:block}.nm small{color:var(--mute);font-size:13px;display:block}
+.nm em{font-style:normal;font-size:13px;font-weight:400;color:var(--mute);margin-left:6px}
+.v{display:flex}.v button{border:1px solid var(--line);background:var(--card);min-height:38px;min-width:58px}
+.v button:first-child{border-radius:6px 0 0 6px}.v button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.v button:hover{border-color:var(--link)}
+.st.n .v button:first-child{background:var(--nor);border-color:var(--nor);color:#fff;font-weight:700}
+.st.a .v button:last-child{background:var(--abn);border-color:var(--abn);color:#fff;font-weight:700}
+.bd{padding:6px 0 8px}
+.ms{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-top:4px}
+.ms label,.fl label{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:38px;padding:5px 9px;font-size:16px}
+input[type=number]{width:76px}
+.wide{width:100%}
+.hint{font-size:14px;color:var(--mute);margin:3px 0;line-height:1.45}
+.fd{border:1px solid var(--rule);border-radius:8px;padding:8px 14px 10px;margin-top:8px}
+.fd h3{font-size:16px;margin:0 0 2px;color:var(--ink)}
+.fl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;padding:4px 0;align-items:center}
+.fl>span:first-child{color:var(--mute);font-size:15px}
+.lk{background:none;border:0;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;min-height:32px;font-size:15px}
+.b{background:var(--act);color:var(--acton);border:1px solid var(--act);border-radius:6px;min-height:40px;padding:0 14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:38px;padding:0 12px}.g:hover{border-color:var(--link)}
+.big{width:100%;min-height:50px;font-size:18px;font-weight:700}
+#al p{background:var(--warn);color:var(--warnink);padding:7px 12px;margin:0 0 5px;border-radius:6px;font-size:15px}
+aside{position:sticky;top:186px;align-self:start;max-height:calc(100vh - 266px);overflow:auto;padding:3px}
+.oh{display:flex;align-items:center;gap:8px;margin:12px 0 3px}.oh h3{margin:0;font-size:17px}.oh .g{margin-left:auto;min-height:34px}
+.out textarea{width:100%;display:block;resize:vertical;font:15px/1.5 Consolas,"Courier New","Microsoft JhengHei",monospace}
+.out.lock textarea{border:2px solid var(--link)}
+details{border-top:1px solid var(--line);padding:5px 0}summary{cursor:pointer;font-weight:600;min-height:34px;padding:5px 0}
+.op{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:15px}
+.ck{display:flex;gap:7px;align-items:center;min-height:36px;font-size:15px}
+#fx{position:fixed;right:20px;bottom:78px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;background:var(--card);border:2px solid var(--rule);border-radius:10px;padding:10px 16px 14px;z-index:8;box-shadow:0 6px 24px #24365a33}
+#fx .oh{margin:0}#fx textarea{display:block;margin:6px 0}#fL{margin-top:10px}
+.fi{border-top:1px solid var(--line);padding:7px 0}.fi p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.fi.done p{color:var(--mute)}.fi small{color:var(--mute);font-size:14px}.fi small b{color:var(--abn)}.fi.done small b{color:var(--nor)}.fi .lk{margin-right:12px}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--tip);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast button{white-space:nowrap;background:none;border:0;color:inherit;text-decoration:underline;min-height:32px}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:2px solid var(--rule);padding:8px 20px;z-index:6}#bar .w{display:flex;gap:8px}#toOut{display:none;white-space:nowrap;color:var(--link);font-weight:600}
+.fx{animation:f 1.3s}@keyframes f{0%,60%{background:var(--warn)}}
+select{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:38px;padding:5px 9px;font-size:16px;max-width:100%}
+#mode button{min-height:40px;padding:0 16px;font-size:17px}
+.pc{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin-top:14px}
+.pc .sh{border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:4px}.pc .nm b{font-size:18px}
+.ref{background:var(--sel);border-radius:6px;padding:7px 12px;margin:6px 0;font-size:15px;line-height:1.5}.ref p{margin:0}.ref .cau{color:var(--abn);font-weight:600}
+.dg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-left:3px solid var(--rule);padding:3px 0 3px 10px;flex:1 1 100%}.dg>b{min-width:128px;font-weight:600}
+.dg label,.row label{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+@media(max-width:1040px){header{position:static;padding-inline:16px}html{scroll-padding:12px 0 84px}main{grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:16px}aside{position:static;max-height:none;border-top:2px solid var(--rule);padding-top:10px}
+#bar{padding-inline:16px}#toOut{display:block}}
+@media(max-width:640px){#fx{right:12px}.row{grid-template-columns:minmax(0,1fr)}.row>b{padding-top:0}.strip{flex-basis:100%}.fl{grid-template-columns:minmax(0,1fr);gap:2px}.gs{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.c,.b,.g,.v button,header button{min-height:44px}header .strip button{min-height:26px}}
+@media(prefers-reduced-motion:reduce){.fx{animation:none;outline:3px solid var(--link)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <div class="top"><h1>肌骨超音波報告</h1><span id="mode"></span><span id="more" class="ch"></span><button class="ln" id="fxB" aria-expanded="false" aria-controls="fx">修改清單</button><button class="ln" id="clear">下一位（清空）</button></div>
+ <nav id="tabs" role="tablist" aria-label="部位"></nav>
+ <div class="ex" id="ex"></div>
+</div></header>
+<main>
+ <div>
+  <div id="al" role="status"></div>
+  <div id="pre"></div>
+  <div id="form"></div>
+  <div id="post"></div>
+ </div>
+ <aside id="out">
+  <div id="outs"></div>
+  <p class="hint">可以直接在框內修改；改過的段落會停止自動更新，按「還原自動」恢復。病人內容只留在這個分頁，不儲存也不上傳，關閉或重新整理就消失。</p>
+  <details><summary>病人資料（選填，會印在報告開頭）</summary><div class="op">
+   <label for="p-name">姓名</label><input type="text" id="p-name" data-p="name" autocomplete="off">
+   <label for="p-no">病歷號</label><input type="text" id="p-no" data-p="no" autocomplete="off">
+   <label for="p-ref">開單醫師</label><input type="text" id="p-ref" data-p="ref" autocomplete="off">
+   <label for="p-date">檢查日期</label><input type="date" id="p-date" data-p="date"></div>
+   <p class="hint">日期沒填就用今天。</p></details>
+  <details><summary>報告格式與儀器（會記住）</summary>
+   <div class="op"><span>Findings</span><span class="ch" id="oStyle"></span><span>預設範圍</span><span class="ch" id="oInt"></span><span>探頭</span><span class="ch" id="oProbe"></span>
+   <label for="oMhz">頻率 MHz</label><input type="text" id="oMhz" placeholder="例：5-18" autocomplete="off"><label for="oDoc">判讀醫師</label><input type="text" id="oDoc" placeholder="印在報告最後，可不填" autocomplete="off"></div>
+   <label class="ck"><input type="checkbox" id="oPlanes"> 寫明長軸與短軸皆掃描</label>
+   <label class="ck"><input type="checkbox" id="oTec"> 報告包含 Technique</label></details>
+  <details id="tp"><summary>我的範本</summary>
+   <p class="hint">把目前這個部位的勾選存成範本，下次同部位一鍵帶入。病人資料、適應症不會存進去；結構的補充文字會存，請先刪掉可辨識病人的內容。介入範本會存術式、路徑、針具與藥物劑量；同意、確認項目、抽吸結果和疼痛分數不會存。</p>
+   <div class="ch"><input type="text" id="tName" placeholder="範本名稱" autocomplete="off"><button class="b" id="tSave">儲存</button></div>
+   <div id="tList"></div><p class="hint" id="sync"></p>
+   <textarea id="tIO" class="wide" rows="2" aria-label="範本與設定的匯出匯入文字" placeholder="離線檔換電腦：按匯出，把文字帶到另一台貼進來再按匯入"></textarea>
+   <div class="ch"><button class="g" id="tExp">匯出並複製</button><button class="g" id="tImp">匯入</button></div></details>
+ </aside>
+</main>
+<div id="bar"><div class="w"><button class="g" id="toOut">看報告</button><button class="b big" id="endCopy" data-copy="ALL">一鍵複製整份報告</button></div></div>
+<section id="fx" role="dialog" aria-label="修改清單" hidden>
+ <div class="oh"><h2>修改清單</h2><button class="g" id="fxX">關閉</button></div>
+ <p class="hint">看到哪裡要改就寫一句，會一起記下目前的部位。請不要寫病人資料。</p>
+ <textarea id="fT" class="wide" rows="3" aria-label="要改什麼" placeholder="例：膝關節少了 Hoffa 脂肪墊&#10;例：把「…」這句改成「…」"></textarea>
+ <div class="ch"><button class="b" id="fAdd">記下來</button><span class="hint" id="fW"></span></div>
+ <div id="fL"></div>
+ <p class="hint" id="fS"></p>
+ <button class="g" id="fCopy">複製清單，貼給 Claude</button>
+</section>
+<div id="toast" role="status" hidden></div>
+<script>
+/*CONFIG*/
+/*REPORT*/
+/*PROCS*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cl=o=>JSON.parse(JSON.stringify(o));
+const ZS={R:'右',L:'左',M:'中線'};
+const DEF={style:'prose',int:'C',probe:['high-frequency linear'],mhz:'',planes:true,tec:true,doc:'',rt:{}};
+const fresh=()=>({cur:'shoulder',side:'',sub:'',ex:{},pt:{},ind:[],indT:'',cmp:'',cmpT:'',tech:{},lim:[],rec:{},recT:'',lock:{},mode:'d',px:{},pn:0,pc:{risk:[],ster:[],comp:[],why:[],home:{}}});
+const VER='/*VER*/',okF=f=>f&&typeof f.id==='string'&&/^f/.test(f.id)&&typeof f.t==='string';
+let st=fresh(),cfg={...DEF},tpl=[],fix=[];
+try{const j=JSON.parse(localStorage.getItem('msk.us')||'{}');cfg={...DEF,...j.cfg};tpl=Array.isArray(j.tpl)?j.tpl.filter(t=>t&&t.r&&(t.p?PR[t.r]&&t.p.every(x=>PR[t.r].by[x.t]):RG[t.r]&&t.s)):[];fix=Array.isArray(j.fix)?j.fix.filter(okF):[]}catch(e){}
+const local=()=>{try{localStorage.setItem('msk.us',JSON.stringify({cfg,tpl,fix}));return true}catch(e){return false}};
+const R=()=>RG[st.cur],key=()=>keyOf(st.cur,st.side,st.sub),ex=()=>st.ex[key()]||(st.ex[key()]=newExam()),X=()=>parse(key());
+const so=id=>{const e=ex();return e.s[id]||(e.s[id]={v:'',m:{},f:{},note:''})};
+const zn=(x,e)=>(ZS[x.side]||'')+(x.sub?(x.R.sub.find(s=>s[0]===x.sub)||[])[1]:x.R.zh);
+const PM=()=>st.mode==='p',Pr=()=>PR[st.cur],pk=T=>pkey(st.cur,T.mid?'':st.side,T.mid?'':st.sub,T.id),mine=()=>procs(st).filter(x=>x.r===st.cur&&(x.T.mid||x.side===st.side&&x.sub===st.sub)),pz=x=>(ZS[x.side]||'')+(x.sub?(x.R.subs.find(s=>s[0]===x.sub)||[])[1]+' ':'')+x.T.zh;
+// ---------- 畫面
+const btn=(on,at,t,c='c')=>`<button class="${c} ${on?'on':''}" aria-pressed="${!!on}" ${at}>${t}</button>`;
+const seg=(l,cur,a)=>`<span class="seg">${l.map(([v,z])=>`<button data-${a}="${E(v)}" aria-pressed="${cur===v}">${z}</button>`).join('')}</span>`;
+function put(id,h){if($(id).innerHTML===h)return;const a=document.activeElement,d=a&&$(id).contains(a)?[...a.attributes].filter(z=>/^data-/.test(z.name)):[];$(id).innerHTML=h;if(d.length){const n=$(id).querySelector(d.map(z=>`[${z.name}="${CSS.escape(z.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}}
+function bar(){const L=exams(st),Q=procs(st);put('mode',seg([['d','診斷檢查'],['p','介入處置']],st.mode,'md'));
+ $('more').innerHTML=L.length+Q.length>1?L.map(y=>`<button class="ln" data-go="${E(y.k)}">${zn(y)}${Q.length?'檢查':''}</button>`).join('')+Q.map(y=>`<button class="ln" data-gp="${E(y.k)}">${E(pz(y))}</button>`).join(''):'';
+ if(PM())return barP(Q);
+ const x=X(),e=ex(),s=scope(x,e,cfg);
+ $('tabs').innerHTML=REGIONS.map(r=>`<button role="tab" data-r="${r.id}" aria-selected="${st.cur===r.id}">${r.zh}${L.some(y=>y.r===r.id)?'<i>●</i>':''}</button>`).join('');
+ const other=st.side==='R'?'L':st.side==='L'?'R':'',has=touched(e);
+ const h=`<span class="${st.side?'':'need'}">${seg([['R','右側'],['L','左側'],...(R().site?[['M','中線']]:[])],st.side,'side')}</span>${R().sub?`<span class="${st.sub?'':'need'}">${seg(R().sub,st.sub,'sub')}</span>`:''}${R().req.length?seg([['C','完整檢查'],['L','局部檢查']],e.int||cfg.int,'int'):''}
+ <span class="strip">${R().g.map(g=>`<div>${g[2].map(q=>{const o=e.s[q.id]||{},v=o.v==='a'&&!given(o)?'':o.v;return `<button class="${v||(q.req||!R().req.length?'':'x')}" data-jump="${q.id}" title="${E(q.zh)}" aria-label="${E(q.zh)}：${v==='n'?'正常':v==='a'?'異常':'未評估'}"></button>`}).join('')}</div>`).join('')}</span>
+ ${R().req.length?`<span id="cnt">已評估 ${s.done} / ${s.total}${s.full&&s.want?'，完整':''}</span>`:''}<button class="ln" data-act="rest">其餘全部正常</button>${has&&other?`<button class="ln" data-act="copyto">複製到${ZS[other]}側</button><button class="ln" data-act="moveto">改成${ZS[other]}側</button>`:''}`;
+ put('ex',h)}
+function barP(Q){const M=mine(),o=st.side==='R'?'L':st.side==='L'?'R':'',mv=M.some(x=>!x.T.mid);
+ $('tabs').innerHTML=PREG.map(r=>`<button role="tab" data-r="${r.id}" aria-selected="${st.cur===r.id}">${r.zh}${Q.some(y=>y.r===r.id)?'<i>●</i>':''}</button>`).join('');
+ put('ex',`<span class="${st.side||M.length&&!mv?'':'need'}">${seg([['R','右側'],['L','左側'],...(Pr().site?[['M','中線']]:[])],st.side,'side')}</span>${Pr().subs?`<span class="${st.sub?'':'need'}">${seg(Pr().subs,st.sub,'sub')}</span>`:''}${mv&&o?`<button class="ln" data-act="pcopy">複製到${ZS[o]}側</button><button class="ln" data-act="pmove">改成${ZS[o]}側</button>`:''}`)}
+const num=(at,v,l,u)=>`<label>${l}<input type="number" min="0" step="any" inputmode="decimal" ${at} value="${E(v)}"> ${u==='mm2'?'mm²':u}</label>`;
+function fieldH(s,f,q,v){const at=`data-s="${s.id}" data-f="${f}" data-k="${q.k}"`;
+ return `<div class="fl"><span>${q.zh}</span><span class="ch">${q.o.map(o=>btn(q.m?(v[q.k]||[]).includes(o.en):v[q.k]===o.en,`${at} data-o="${E(o.en)}" title="${E(o.en)}"`,E(o.z))).join('')}</span></div>`}
+function rowH(s){const o=ex().s[s.id]||{v:'',m:{},f:{},note:''},v=o.v||'';
+ const meas=v&&s.m&&s.m.length?`<div class="ms">${s.m.map(q=>num(`data-s="${s.id}" data-m="${q.k}"`,(o.m||{})[q.k],q.zh,q.u)).join('')}</div>${s.m.filter(q=>q.ref).map(q=>`<p class="hint">${E(q.zh)}：${E(q.ref)}</p>`).join('')}`:'';
+ const body=v==='a'?`<div class="ch">${findsOf(s).map(f=>btn((o.f||{})[f],`data-s="${s.id}" data-t="${f}"`,E(FIND[f].zh))).join('')}</div>${s.ref?`<p class="hint">${E(s.ref)}</p>`:''}
+ ${findsOf(s).filter(f=>(o.f||{})[f]).map(f=>{const F=fieldsOf(f,s),N=F.filter(q=>!q.o);return `<div class="fd"><h3>${E(FIND[f].zh)}</h3>${F.filter(q=>q.o).map(q=>fieldH(s,f,q,o.f[f])).join('')}${N.length?`<div class="ms">${N.map(q=>num(`data-s="${s.id}" data-f="${f}" data-n="${q.k}"`,o.f[f][q.k],q.zh,q.u)).join('')}</div>`:''}</div>`}).join('')}`:'';
+ return `<div class="st ${v}" id="s-${s.id}"><div class="sh"><div class="nm"><b>${E(s.zh)}${s.req||!R().req.length?'':'<em>加掃</em>'}</b><small>${E(s.n)}</small></div><div class="v"><button data-s="${s.id}" data-v="n" aria-pressed="${v==='n'}">正常</button><button data-s="${s.id}" data-v="a" aria-pressed="${v==='a'}">異常</button></div></div>${v==='a'||meas||o.note?`<div class="bd">${meas}${body}${v==='a'||o.note?`<input type="text" class="wide" style="margin-top:8px" data-s="${s.id}" data-note="1" value="${E(o.note)}" placeholder="補充一句（英文），會接在這個結構後面" autocomplete="off" aria-label="${E(s.zh)} 補充">`:''}</div>`:''}</div>`}
+const row=(t,h)=>`<div class="row"><b>${t}</b><div class="ch">${h}</div></div>`;
+function pre(){if(PM())return preP();const e=ex(),T=tpl.filter(t=>t.s&&t.r===st.cur);
+ $('pre').innerHTML=(R().site?row('病灶位置',`<input type="text" id="site" class="wide" data-e="site" value="${E(e.site)}" placeholder="英文，例：dorsal forearm、posterior thigh" autocomplete="off">`):'')
+ +row('適應症',R().ind.concat(REGIONS.flatMap(r=>r===R()?[]:r.ind).filter((s,i,a)=>a.indexOf(s)===i&&st.ind.includes(s.split('|')[0])&&!R().ind.some(z=>z.split('|')[0]===s.split('|')[0]))).map(s=>{const [en,z]=s.split('|');return btn(st.ind.includes(en),`data-ind="${E(en)}" title="${E(en)}"`,z)}).join('')+`<input type="text" id="indT" style="flex:1 1 220px" data-x="indT" value="${E(st.indT)}" placeholder="其他，例：3 months, after a fall" autocomplete="off">`)
+ +(R().q.length||T.length?row('常見發現',T.map(t=>btn(1,`data-tpl="${E(t.id)}"`,E(t.n))).join('')+R().q.map(([z,s,f])=>btn(((e.s[s]||{}).v==='a')&&(e.s[s].f||{})[f],`data-q="${s}:${f}"`,z)).join('')):'')}
+function post(){if(PM())return postP();const e=ex(),t=st.tech;
+ $('post').innerHTML=`<div class="gh"><h2>整體</h2><small>最痛點、技術、限制與建議</small></div>`
+ +row('最痛點掃描',btn(e.foc==='no','data-foc="no"','無額外異常')+btn(e.foc==='yes','data-foc="yes"','對應到病灶')+(e.foc==='yes'?`<input type="text" id="focT" data-e="focT" style="flex:1 1 220px" value="${E(e.focT)}" placeholder="對應到什麼（英文），不填則寫 the abnormality described above" autocomplete="off">`:''))
+ +row('技術',btn(t.dop==='color','data-dop="color"','Color Doppler')+btn(t.dop==='power','data-dop="power"','Power Doppler')+btn(t.dyn,'data-te="dyn"','動態檢查')+btn(t.con,'data-te="con"','對側比較'))
+ +row('舊片比較',btn(st.cmp==='none','data-cmp="none"','無舊片')+btn(st.cmp==='prior','data-cmp="prior"','有舊片')+(st.cmp==='prior'?`<input type="text" id="cmpT" data-x="cmpT" style="flex:1 1 220px" value="${E(st.cmpT)}" placeholder="例：Ultrasound dated 2026/05/02" autocomplete="off">`:''))
+ +row('檢查限制',LIMS.map(s=>{const [en,z]=s.split('|');return btn(st.lim.includes(en),`data-lim="${E(en)}" title="${E(en)}"`,z)}).join(''))
+ +row('建議',RECS.map(([k,z,en])=>btn(st.rec[k],`data-rec="${k}" title="${E(en)}"`,z)).join('')+`<input type="text" id="recT" data-x="recT" style="flex:1 1 220px" value="${E(st.recT)}" placeholder="其他建議（英文）" autocomplete="off">`)}
+const cb=(k,pa,w,on,o,z,ti)=>btn(on,`data-c="${E(k)}" data-pa="${pa}" data-w="${w}" data-o="${E(o)}"${ti&&ti.length>4&&ti!==z?` title="${E(ti)}"`:''}`,E(z));
+const many=(k,pa,l,a,w='m')=>l.map(([en,z])=>cb(k,pa,w,(a||[]).includes(en),en,z,en)).join(''),one=(k,pa,l,v)=>l.map(([en,z])=>cb(k,pa,'s',v===en,en,z,en)).join('');
+const inp=(k,pa,v,ph,s)=>`<input type="text" data-c="${E(k)}" data-pa="${pa}" value="${E(v)}" placeholder="${E(ph)}" aria-label="${E(ph)}" autocomplete="off" style="${s||'flex:1 1 200px'}">`;
+const nu=(k,pa,v,l,u,x)=>`<label>${l}<input type="number" min="0" step="any" inputmode="decimal" data-c="${E(k)}" data-pa="${pa}" value="${E(v)}"${x||''}> ${u}</label>`;
+const sel=(k,pa,l,v,z)=>{const has=!v||l.some(o=>o[0]===v);return `<select data-c="${E(k)}" data-pa="${pa}" aria-label="${z}"><option value="">${z}</option>${(has?l:[...l,[v,v]]).map(([en,zh])=>`<option value="${E(en)}"${v===en?' selected':''}>${E(zh)}</option>`).join('')}</select>`};
+const VW=[['S','短軸'],['L','長軸'],['T','橫切'],['G','矢狀切'],['C','冠狀切'],['O','斜切']];
+const INJ=['inj','hyd','dis','hvi','blk'];
+function card(x){const {T,k}=x,p=st.px[k],Y=TY[T.ty],K=T.k||Y.k,has=a=>p.k.includes(a),pre0=Y.pre.map(s=>s.split('|')),D=DRUG.filter(d=>p.dr[d.id]);
+ const dl=d=>{const v=p.dr[d.id],a=`dr.${d.id}.`;return `<div class="dg"><b>${E(d.zh)}</b>${d.kind?one(k,a+'kind',d.kind,v.kind):''}${d.pc?one(k,a+'pc',d.pc.map(c=>[c,c+'%']),v.pc):''}${d.tx?inp(k,a+'tx',v.tx,'品名（英文）','width:150px'):''}${d.u?nu(k,a+'dose',v.dose,'劑量',d.u):''}${nu(k,a+'ml',v.ml,'容量','mL')}</div>`};
+ return `<section class="pc" id="pc-${T.id}"><div class="sh"><div class="nm"><b>${E(pz(x))}</b><small>${E(pplace(x,p))}</small></div><button class="lk" data-pdel="${E(k)}">移除</button></div>
+ ${T.ref||T.cau.length?`<div class="ref">${T.ref?`<p>${E(T.ref)}</p>`:''}${T.cau.map(c=>`<p class="cau">${E(c)}</p>`).join('')}</div>`:''}`
+ +(x.R.site?row('病灶位置',inp(k,'site',p.site,'英文，例：dorsal forearm')):'')
+ +(T.lv||T.lvT?row(x.r==='spine'?'節段':'位置',(T.lv?many(k,'lv',T.lv,p.lv,T.lvm?'m':'1'):'')+(T.lvT?inp(k,'lvT',p.lvT,T.lvT,'flex:0 1 220px'):'')):'')
+ +(K.length>1?row('術式',many(k,'k',K.map(a=>[a,TECH[a]]),p.k)):'')
+ +row('術前所見',many(k,'pre',pre0,p.pre)+inp(k,'preT',p.preT,'其他所見（英文名詞）'))
+ +row('進針路徑',T.ap.map((a,i)=>btn(p.vw===a.v&&p.pl===a.p&&p.dir===a.d,`data-ap="${i}" data-k2="${E(k)}"`,E(a.z))).join('')+`<span class="ch" style="flex:1 1 100%">${one(k,'pl',[['i','平面內'],['o','平面外']],p.pl)}${sel(k,'vw',VW,p.vw,'探頭切面')}${sel(k,'dir',DIRS,p.dir,'進針方向')}</span>`)
+ +(T.ty==='tendon'||T.ty==='lig'?row('針尖深度',one(k,'dep',DEPTH.map(([en,z])=>[en,T.ty==='lig'?z.replace('腱周','').replace('腱深面','韌帶深面').replace('腱內','韌帶內'):z]),p.dep)):'')
+ +row('針具',one(k,'ga',NEEDLE.ga.map(g=>[g,g+'G']),p.ga)+`<span class="ch" style="flex:1 1 100%">${one(k,'len',NEEDLE.len.map(g=>[g,g+' 吋']),p.len)}</span>`)
+ +row('擺位',one(k,'pos',POSN,p.pos))
+ +row('皮膚局麻',cb(k,'la.on','b',p.la.on,'1','Lidocaine')+(p.la.on?one(k,'la.pc',[['1','1%'],['2','2%']],p.la.pc)+nu(k,'la.ml',p.la.ml,'','mL'):''))
+ +(has('asp')?row('抽吸',nu(k,'asp.ml',p.asp.ml,'抽出','mL')+cb(k,'asp.dry','b',p.asp.dry,'1','抽不出液體')+(p.asp.dry?'':one(k,'asp.c',ASPC,p.asp.c)))+(p.asp.dry?'':row('送檢',many(k,'asp.to',SENT,p.asp.to))):'')
+ +(has('lav')?row('鈣化沖洗',one(k,'lav.n',[['single','單針'],['two','雙針']],p.lav.n)+one(k,'lav.r',[['yes','有抽出鈣化'],['no','沒有抽出鈣化']],p.lav.r)):'')
+ +(has('fen')?row('穿刺次數',nu(k,'fen',p.fen,'約','次')):'')+(has('bx')?row('切片',nu(k,'cores',p.cores,'','條')):'')
+ +(!p.k.length||p.k.some(a=>INJ.includes(a))||D.length||p.drT?row('藥物',DRUG.map(d=>btn(p.dr[d.id],`data-dg="${d.id}" data-k2="${E(k)}"`,E(d.zh))).join('')+D.map(dl).join('')+inp(k,'drT',p.drT,'其他藥物與劑量（英文）','flex:1 1 100%')):'')
+ +row('確認',many(k,'cf',CONF.filter(c=>!(c[0]==='spr'&&!Y.spr&&T.ty!=='tendon'&&T.ty!=='lig')),p.cf)+(T.ptx?cb(k,'ptx','b',p.ptx,'1','術後排除氣胸'):''))
+ +row('補充',inp(k,'note',p.note,'補充一句（英文），會接在這個處置後面'))+'</section>'}
+function preP(){const T=tpl.filter(t=>t.p&&t.r===st.cur),M=mine().map(x=>x.id),G=[...new Set(Pr().t.map(t=>TY[t.ty].g))],I=(Pr().ind||[]).concat([...REGIONS,...PREG].flatMap(r=>r.ind||[]).filter((s,i,a)=>a.findIndex(z=>z.split('|')[0]===s.split('|')[0])===i&&st.ind.includes(s.split('|')[0])&&!(Pr().ind||[]).some(z=>z.split('|')[0]===s.split('|')[0])));
+ $('pre').innerHTML=row('適應症',I.map(s=>{const [en,z]=s.split('|');return btn(st.ind.includes(en),`data-ind="${E(en)}" title="${E(en)}"`,z)}).join('')+`<input type="text" id="indT" style="flex:1 1 220px" data-x="indT" value="${E(st.indT)}" placeholder="其他，例：3 months, failed oral medication" aria-label="其他適應症" autocomplete="off">`)
+ +(T.length?row('我的範本',T.map(t=>btn(0,`data-tpl="${E(t.id)}"`,E(t.n))).join('')):'')
+ +`<div class="gh"><h2>選目標</h2><small>可以同時選幾個，每個各有一張紀錄</small></div>`+G.map(g=>row(g,Pr().t.filter(t=>TY[t.ty].g===g).map(t=>btn(M.includes(t.id),`data-pt="${t.id}" title="${E(t.en.replace(/\{\w+\} ?/g,''))}"`,E(t.zh))).join(''))).join('')}
+function postP(){const c=st.pc,rt=cfg.rt&&Object.keys(cfg.rt).length;if(!procs(st).length){$('post').innerHTML='';return}
+ $('post').innerHTML=`<div class="gh"><h2>同意、準備與術後</h2><small>這次就診共用一份</small>${rt?'<button class="lk" data-rt="use">套用我的常規</button>':''}<button class="lk" data-rt="save">存成我的常規</button></div>`
+ +row('同意',cb('pc','cw','b',c.cw,'1','書面同意')+cb('pc','cv','b',c.cv,'1','口頭同意')+cb('pc','alg','b',c.alg,'1','已核對過敏史')+cb('pc','ac','b',c.ac,'1','已核對抗凝血藥')+cb('pc','to','b',c.to,'1','Time-out'))
+ +row('說明的風險',many('pc','risk',RISK,c.risk))+row('皮膚消毒',one('pc','skin',SKIN,c.skin))+row('無菌',many('pc','ster',STER,c.ster))
+ +row('導引理由',many('pc','why',WHY,c.why))
+ +`<div class="gh"><h2>術後</h2><small>沒點的項目不會寫進報告</small></div>`
+ +row('耐受',one('pc','tol',[['well','良好'],['poor','不佳']],c.tol))
+ +row('併發症',cb('pc','none','b',c.none,'1','無立即併發症')+(c.none?'':many('pc','comp',COMP,c.comp)+inp('pc','compT',c.compT,'其他併發症（英文）')))
+ +row('疼痛分數',nu('pc','p0',c.p0,'術前','/10',' max="10"')+nu('pc','p1',c.p1,'術後','/10',' max="10"')+nu('pc','obs',c.obs,'觀察','分鐘'))
+ +row('衛教與建議',HOME.map(([h,z,en])=>cb('pc','home.'+h,'b',(c.home||{})[h],'1',z,en)).join('')+`<input type="text" id="recT" data-x="recT" style="flex:1 1 220px" value="${E(st.recT)}" placeholder="其他建議（英文）" aria-label="其他建議" autocomplete="off">`)}
+function reCard(k,b){if(k==='pc'){postP();refocus($('post'),b)}else{const x=procs(st).find(y=>y.k===k),e=$('pc-'+x.id);e.outerHTML=card(x);refocus($('pc-'+x.id),b)}}
+function refocus(e,b){if(!b)return;const n=e.querySelector([...b.attributes].filter(a=>/^data-/.test(a.name)).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}
+function draw(){$('fW').textContent='位置：'+fWhere();if(PM()){preP();$('form').innerHTML=mine().map(card).join('');postP();return out()}pre();$('form').innerHTML=R().g.map((g,i)=>`<div class="gh"><h2>${g[1]}</h2><small>${g[0]}</small><button class="lk" data-gn="${i}">本區其餘正常</button></div><div class="gs">${g[2].map(rowH).join('')}</div>`).join('');post();out()}
+function reRow(id,b){const e=$('s-'+id),d=b&&[...b.attributes].filter(a=>/^data-/.test(a.name));e.outerHTML=rowH(R().by[id]);if(d){const n=$('s-'+id).querySelector(d.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}}
+// ---------- 輸出
+const PART=[['H','標題與技術'],['F','Findings'],['P','Procedure'],['I','Impression']];
+$('outs').innerHTML=PART.map(([k,t])=>`<div class="out" id="w${k}"><div class="oh"><h3>${t}</h3><button class="lk" data-unlock="${k}" hidden>還原自動</button><button class="g" data-copy="${k}">複製</button></div><textarea id="o${k}" aria-label="${t} 輸出" spellcheck="false" rows="2"></textarea></div>`).join('');
+let B={H:'',F:'',P:'',I:'',R:'',A:[],recs:[]};
+const auto=k=>k==='I'?B.I+(B.R?(B.I?'\n\n':'')+'RECOMMENDATION:\n'+B.R:''):B[k],text=k=>st.lock[k]!==undefined?st.lock[k]:auto(k);
+const fit=t=>{t.style.height='auto';t.style.height=Math.min(Math.max(t.scrollHeight+2,46),460)+'px'};
+function out(){B=build(st,cfg);for(const [k] of PART){const t=$('o'+k),v=text(k),l=st.lock[k]!==undefined;$('w'+k).hidden=!l&&!v&&(k==='P'?!PM():k==='F'&&PM());if(t.value!==v)t.value=v;fit(t);$('w'+k).classList.toggle('lock',l);$('w'+k).querySelector('[data-unlock]').hidden=!l}
+ const h=B.A.map(a=>`<p>${E(a)}</p>`).join('');if($('al').innerHTML!==h)$('al').innerHTML=h;
+ for(const b of document.querySelectorAll('[data-rec]'))b.classList.toggle('r',B.recs.includes(b.dataset.rec)&&!st.rec[b.dataset.rec]);bar()}
+const full=()=>{const p=[text('H')];if(text('F').trim())p.push('FINDINGS:\n'+text('F'));if(text('P').trim())p.push('PROCEDURE:\n'+text('P'));if(text('I').trim())p.push('IMPRESSION:\n'+text('I'));if(cfg.doc.trim()&&(text('F')+text('P')).trim())p.push((text('P').trim()?'Performed and interpreted by: ':'Interpreted by: ')+cfg.doc.trim());return p.filter(s=>s.trim()).join('\n\n')};
+let tt;function toast(m,fn){const t=$('toast');t.innerHTML=E(m)+(fn?' <button>復原</button>':'');t.hidden=false;if(fn)t.querySelector('button').onclick=()=>{fn();t.hidden=true};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,fn?8000:2600)}
+async function copy(s,m){if(!s.trim())return toast('還沒有內容可以複製');let ok=false;
+ try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+ toast(ok?m:'瀏覽器擋下複製，請在輸出框內按 Ctrl+A、Ctrl+C')}
+// ---------- 動作
+const undo=(m,f)=>{const b=cl(st);f();draw();toast(m,()=>{st=b;draw()})};
+function norm(ss){for(const s of ss){const o=so(s.id);if(!o.v&&(s.req||!R().req.length))o.v='n'}}
+const ptFill=()=>{for(const i of document.querySelectorAll('[data-p]')){const v=st.pt[i.dataset.p]||'';i.value=i.type==='date'?v.replaceAll('/','-'):v}};
+function moveKey(f){const a=key(),e=st.ex[a];f();const b=key();if(a!==b&&touched(e)&&!touched(st.ex[b])){st.ex[b]=e;delete st.ex[a]}}
+function moveP(f){const M=mine().filter(x=>!x.T.mid);f();for(const x of M){const n=pk(x.T);if(n!==x.k&&!st.px[n]){st.px[n]=st.px[x.k];delete st.px[x.k]}}}
+const keep=(p,dose)=>{const c=cl(p);for(const k of ['pre','cf','lv'])c[k]=[];for(const k of ['preT','site','fen','cores','note','lvT'])c[k]='';c.asp={};c.ptx=0;delete c.n;delete c.lav.r;if(!dose){delete c.la.ml;for(const v of Object.values(c.dr)){delete v.dose;delete v.ml}}return c};
+const addP=(T,o)=>{const k=pk(T);st.px[k]={...newProc(T),...cl(o||{}),n:++st.pn};return k};
+const at=(k,pa)=>{const a=pa.split('.'),l=a.pop();let o=k==='pc'?st.pc:st.px[k];for(const z of a)o=o[z]||(o[z]={});return [o,l]};
+const strip=e=>{const c=cl(e);c.focT='';for(const o of Object.values(c.s)){o.m={};o.note='';for(const f of Object.values(o.f||{}))for(const k in f)if(typeof f[k]==='string'&&/^[\d.]+$/.test(f[k])&&k!=='gr')delete f[k]}return c};
+function jump(id){const e=$('s-'+id);e.scrollIntoView({block:'center'});e.classList.remove('fx');void e.offsetWidth;e.classList.add('fx')}
+const tog=(a,v)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)};
+const ACT={
+ md:d=>{st.mode=d.md;if(!(PM()?PR:RG)[st.cur]){st.cur='shoulder';st.sub='';if(st.side==='M')st.side=''}draw()},
+ gp:d=>{const x=pparse(d.gp);st.mode='p';st.cur=x.r;if(!x.T.mid){st.side=x.side;st.sub=x.sub}draw();$('pc-'+x.id).scrollIntoView({block:'start'})},
+ pt:d=>{const T=Pr().by[d.pt],k=pk(T);if(!st.px[k]){addP(T);draw()}const e=$('pc-'+T.id);e.scrollIntoView({block:'start'});e.classList.add('fx')},
+ pdel:d=>undo(`已移除${pz(pparse(d.pdel))}`,()=>{delete st.px[d.pdel]}),
+ ap:(d,b)=>{const p=st.px[d.k2],a=pparse(d.k2).T.ap[d.ap],on=p.vw===a.v&&p.pl===a.p&&p.dir===a.d;Object.assign(p,on?{vw:'',pl:'',dir:''}:{vw:a.v,pl:a.p,dir:a.d});reCard(d.k2,b);out()},
+ dg:(d,b)=>{const p=st.px[d.k2];if(p.dr[d.dg])delete p.dr[d.dg];else{p.dr[d.dg]={};const T=pparse(d.k2).T;if(!p.k.length&&(T.k||TY[T.ty].k).includes('inj'))p.k=['inj']}reCard(d.k2,b);out()},
+ c:(d,b)=>{const [o,l]=at(d.c,d.pa),w=d.w;if(w==='b')o[l]=o[l]?0:1;else if(w==='s')o[l]=o[l]===d.o?'':d.o;else if(w==='1')o[l]=(o[l]||[]).includes(d.o)?[]:[d.o];else{const a=o[l]||(o[l]=[]),z=[...b.parentNode.querySelectorAll(`[data-pa="${d.pa}"]`)].map(n=>n.dataset.o);tog(a,d.o);a.sort((x,y)=>z.indexOf(x)-z.indexOf(y))}
+  if(d.pa==='none'&&o.none){o.comp=[];o.compT=''}reCard(d.c,b);out()},
+ rt:d=>{const F=['cw','cv','alg','ac','to','risk','skin','ster'];if(d.rt==='save'){const v={};for(const f of F)if(st.pc[f]&&(!Array.isArray(st.pc[f])||st.pc[f].length))v[f]=cl(st.pc[f]);if(!Object.keys(v).length)return toast('請先點選平常會做的項目');set({rt:v});postP();return toast('已存成我的常規')}
+  undo('已套用我的常規，請確認這位病人每一項都有做到',()=>Object.assign(st.pc,cl(cfg.rt)))},
+ r:d=>{st.cur=d.r;st.sub='';if(st.side==='M'&&!(PM()?Pr():R()).site)st.side='';const L=(PM()?procs(st).filter(x=>!x.T.mid):exams(st)).filter(x=>x.r===d.r);if(L.length&&!L.some(x=>x.side===st.side&&!x.sub)){st.side=L[0].side;st.sub=L[0].sub}draw()},
+ go:d=>{const x=parse(d.go);st.mode='d';st.cur=x.r;st.side=x.side;st.sub=x.sub;draw()},
+ side:d=>{const u=!st.side;if(!u)st.side=d.side;else if(PM())moveP(()=>st.side=d.side);else moveKey(()=>st.side=d.side);draw()},
+ sub:d=>{if(st.sub)st.sub=d.sub;else if(PM())moveP(()=>st.sub=d.sub);else moveKey(()=>st.sub=d.sub);draw()},
+ int:d=>{ex().int=d.int;out()},
+ jump:d=>jump(d.jump),
+ act:d=>{const o=st.side==='R'?'L':'R';
+  if(d.act==='pcopy')return undo(`已複製到${ZS[o]}側，劑量、所見與確認項目沒有帶過去`,()=>{const M=mine().filter(x=>!x.T.mid).map(x=>[x.T,keep(st.px[x.k])]);st.side=o;for(const [T,p] of M)if(!st.px[pk(T)])addP(T,p)});
+  if(d.act==='pmove')return undo(`已改成${ZS[o]}側`,()=>{const M=mine().filter(x=>!x.T.mid),a=st.side,S=M.map(x=>[x.T,st.px[x.k]]);for(const x of M)delete st.px[x.k];const N=procs(st).filter(x=>x.r===st.cur&&x.side===o&&x.sub===st.sub).map(x=>[x.T,st.px[x.k],x.k]);for(const n of N)delete st.px[n[2]];for(const [T,p] of N)st.px[pk(T)]=p;st.side=o;for(const [T,p] of S)st.px[pk(T)]=p});
+if(d.act==='rest')undo('其餘未評估的結構已設為正常，請確認都有掃到',()=>norm(R().all));
+  if(d.act==='copyto')undo(`已複製到${ZS[o]}側，數字與補充文字沒有帶過去`,()=>{const e=strip(ex());st.side=o;st.ex[key()]=e});
+  if(d.act==='moveto')undo(`已改成${ZS[o]}側`,()=>{const a=key(),e=ex(),p=st.ex[keyOf(st.cur,o,st.sub)];st.side=o;st.ex[key()]=e;if(touched(p))st.ex[a]=p;else delete st.ex[a]})},
+ gn:d=>undo('本區其餘已設為正常，請確認都有掃到',()=>norm(R().g[d.gn][2])),
+ q:d=>{const [s,f]=d.q.split(':'),o=so(s);if(o.v==='a'&&o.f[f]){delete o.f[f];if(!Object.keys(o.f).length&&!o.note)o.v=''}else{o.v='a';o.f[f]={}}pre();reRow(s);out();if(o.v==='a'&&o.f[f])jump(s)},
+ v:(d,b)=>{const o=so(d.s);o.v=o.v===d.v?'':d.v;reRow(d.s,b);pre();out()},
+ t:(d,b)=>{const o=so(d.s);if(o.f[d.t])delete o.f[d.t];else o.f[d.t]={};reRow(d.s,b);pre();out()},
+ o:(d,b)=>{const v=so(d.s).f[d.f],q=fieldsOf(d.f,R().by[d.s]).find(q=>q.k===d.k);if(q.m){const a=v[d.k]||(v[d.k]=[]);tog(a,d.o);v[d.k]=q.o.map(o=>o.en).filter(o=>a.includes(o));if(!v[d.k].length)delete v[d.k]}else if(v[d.k]===d.o)delete v[d.k];else v[d.k]=d.o;reRow(d.s,b);out()},
+ ind:d=>{tog(st.ind,d.ind);pre();out()},lim:d=>{tog(st.lim,d.lim);post();out()},
+ foc:d=>{const e=ex();e.foc=e.foc===d.foc?'':d.foc;post();out()},dop:d=>{st.tech.dop=st.tech.dop===d.dop?'':d.dop;post();out()},te:d=>{st.tech[d.te]=!st.tech[d.te];post();out()},
+ cmp:d=>{st.cmp=st.cmp===d.cmp?'':d.cmp;post();out()},rec:d=>{st.rec[d.rec]=!st.rec[d.rec];post();out()},
+ unlock:d=>{delete st.lock[d.unlock];out()},copy:d=>d.copy==='ALL'?copy(full(),B.A.length?`已複製，但還有 ${B.A.length} 項提醒`:'已複製整份報告'):copy(text(d.copy),'已複製'),
+ tpl:d=>{const t=tpl.find(t=>t.id===d.tpl);if(t&&t.p)return undo(`已帶入「${t.n}」，請核對藥物、劑量與路徑`,()=>{for(const x of t.p){const {t:id,...o}=x;addP(Pr().by[id],o)}});if(t)undo(`已帶入「${t.n}」，請核對每一項`,()=>{const e=ex();e.s=cl(t.s);e.int=t.int||''})},
+ tdel:d=>{const t=tpl.find(t=>t.id===d.tdel);tpl=tpl.filter(x=>x!==t);local();drop(t);draw();tList();toast(`已刪除「${t.n}」`,()=>{t.up=0;tpl.push(t);local();push(t);draw();tList()})},
+ fdel:d=>{const f=fix.find(f=>f.id===d.fdel);fix=fix.filter(x=>x!==f);local();drop(f);fList();toast('已刪除一項',()=>{f.up=0;fix.push(f);local();pushF(f);fList()})},
+ fdone:d=>{const f=fix.find(f=>f.id===d.fdone);f.done=f.done?0:1;f.up=0;local();pushF(f);fList()},
+ cs:d=>set({style:d.cs}),ci:d=>set({int:d.ci}),cp:d=>{const p=[...cfg.probe];tog(p,d.cp);set({probe:p})}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ for(const k of ['fdel','fdone','c','md','gp','pt','pdel','ap','dg','rt','r','go','side','sub','int','jump','act','gn','q','v','t','o','ind','lim','foc','dop','te','cmp','rec','unlock','copy','tpl','tdel','cs','ci','cp'])if(d[k]!==undefined)return ACT[k](d,b);
+ if(b.id==='clear'){const o=st;st={...fresh(),cur:o.cur,mode:o.mode};ptFill();draw();scrollTo(0,0);toast('已清空',()=>{st=o;ptFill();draw()})}
+ if(b.id==='fxB')return fxShow($('fx').hidden);if(b.id==='fxX')return fxShow(false);
+ if(b.id==='fAdd'){const t=$('fT').value.trim();if(!t){$('fT').focus();return toast('請先寫要改什麼')}const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,w:fWhere(),d:TODAY(),v:VER,done:0,re:'',up:0};fix.push(f);$('fT').value='';const ok=local();pushF(f);fList();return toast(ok||col?'已記下來':'這個瀏覽器不允許儲存，請先複製清單')}
+ if(b.id==='fCopy'){const L=fix.filter(f=>!f.done);return L.length?copy('請依這份修改清單調整肌骨超音波報告：\n'+L.map((f,i)=>`${i+1}. [${f.w}] ${f.t}（${f.d} 記，版本 ${f.v}）`).join('\n'),`已複製 ${L.length} 項，貼到 Claude 對話就可以`):toast('目前沒有待改的項目')}
+ if(b.id==='toOut')$('out').scrollIntoView();
+ if(b.id==='tSave'){const n=$('tName').value.trim();if(!n)return toast('請先輸入範本名稱');const nid=f=>{const i=tpl.findIndex(f);return [i,i>=0?tpl[i].id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]},store=(i,t)=>{if(i>=0)tpl[i]=t;else tpl.push(t);$('tName').value='';const ok=local();push(t);pre();tList();toast(ok||col?`已儲存「${n}」`:'這個瀏覽器不允許儲存，請用匯出保留')};
+  if(PM()){const M=mine();if(!M.length)return toast('這個部位還沒有選介入目標');const [i,id]=nid(t=>t.n===n&&t.r===st.cur&&t.p);return store(i,{id,n,r:st.cur,p:M.map(x=>({t:x.id,...keep(st.px[x.k],1)})),up:0})}
+  if(!touched(ex()))return toast('這個部位還沒有勾選內容');
+  const s={};for(const k in ex().s)if(ex().s[k].v)s[k]=cl(ex().s[k]);const [i,id]=nid(t=>t.n===n&&t.r===st.cur&&t.s);store(i,{id,n,r:st.cur,int:ex().int,s,up:0})}
+ if(b.id==='tExp'){$('tIO').value=JSON.stringify({v:1,cfg,tpl,fix});copy($('tIO').value,'已匯出並複製')}
+ if(b.id==='tImp'){try{const j=JSON.parse($('tIO').value);if(!Array.isArray(j.tpl)||j.tpl.some(t=>typeof t.n!=='string'||typeof t.id!=='string'||!good(t)))throw 0;for(const t of j.tpl){t.up=0;const i=tpl.findIndex(x=>x.id===t.id);if(i>=0)tpl[i]=t;else tpl.push(t);push(t)}for(const f of (Array.isArray(j.fix)?j.fix:[]).filter(okF)){if(fix.some(x=>x.id===f.id))continue;f.up=0;fix.push(f);pushF(f)}fList();set(j.cfg||{});$('tIO').value='';pre();tList();toast(`已匯入 ${j.tpl.length} 個範本`)}catch(e){toast('內容不是有效的匯出文字')}}});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+ if(d.c){const [o,l]=at(d.c,d.pa);o[l]=t.value;if(t.tagName==='SELECT')reCard(d.c,t);return out()}
+ if(d.p){st.pt[d.p]=t.type==='date'?t.value.replaceAll('-','/'):t.value;return out()}
+ if(d.x){st[d.x]=t.value;return out()}if(d.e){ex()[d.e]=t.value;return out()}
+ if(d.m){so(d.s).m[d.m]=t.value;return out()}if(d.n){so(d.s).f[d.f][d.n]=t.value;return out()}if(d.note){so(d.s).note=t.value;return out()}
+ if(/^o[HFPI]$/.test(t.id)){st.lock[t.id[1]]=t.value;return out()}
+ if(t.id==='oMhz')set({mhz:t.value.trim()},1);if(t.id==='oDoc')set({doc:t.value},1);if(t.id==='oPlanes')set({planes:t.checked});if(t.id==='oTec')set({tec:t.checked})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fx').hidden)fxShow(false)});
+if(window.IntersectionObserver)new IntersectionObserver(e=>$('toOut').hidden=e[e.length-1].isIntersecting).observe($('out'));
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;for(const [k] of PART)fit($('o'+k))}});
+// ---------- 修改清單：記下要請 Claude 改的地方。雲端文件 {k:'fix',t 內容,w 位置,d 日期,v 版本,done 0|1,re 回覆}
+const fWhere=()=>[PM()?'介入':'診斷',(PM()?Pr():R()).zh,...(PM()?mine().map(x=>x.T.zh):[])].join('｜');
+function fxShow(on){$('fx').hidden=!on;$('fxB').setAttribute('aria-expanded',on);if(on){fList();$('fT').focus()}else $('fxB').focus()}
+function fList(){const n=fix.filter(f=>!f.done).length;$('fxB').textContent='修改清單'+(n?`：${n} 項待改`:'');$('fW').textContent='位置：'+fWhere();
+ $('fL').innerHTML=[...fix].sort((a,b)=>(a.done||0)-(b.done||0)).map(f=>`<div class="fi ${f.done?'done':''}"><p>${E(f.t)}</p><small><b>${f.done?'已改':'待改'}</b>　${E(f.w)}　${E(f.d)}</small>${f.re?`<p>回覆：${E(f.re)}</p>`:''}<div><button class="lk" data-fdone="${E(f.id)}">${f.done?'改回待改':'標成已改'}</button><button class="lk" data-fdel="${E(f.id)}">刪除</button></div></div>`).join('');
+ $('fS').textContent=(col?'清單存在你的 Claude 帳號。要改的時候，跟 Claude 說「看修改清單」就可以。':'清單只存在這台電腦的瀏覽器。要改的時候，按下面的按鈕複製，貼到 Claude 對話。')+`（目前版本 ${VER}）`;$('fCopy').hidden=!n}
+// ---------- 設定與範本：存在這台；在 claude.ai 開啟時同步到自己的帳號
+function opts(q){$('oStyle').innerHTML=btn(cfg.style==='prose','data-cs="prose"','段落（RMSK 範例寫法）')+btn(cfg.style==='list','data-cs="list"','逐項條列');$('oInt').innerHTML=btn(cfg.int==='C','data-ci="C"','完整')+btn(cfg.int==='L','data-ci="L"','局部');
+ $('oProbe').innerHTML=[['high-frequency linear','高頻線性'],['hockey-stick linear','曲棍球'],['curvilinear','弧形低頻']].map(([v,z])=>btn(cfg.probe.includes(v),`data-cp="${v}"`,z)).join('');if(!q){$('oMhz').value=cfg.mhz;$('oDoc').value=cfg.doc}$('oPlanes').checked=cfg.planes;$('oTec').checked=cfg.tec}
+const clean=c=>{const o={};for(const k in DEF)if(c[k]!==undefined&&typeof c[k]===typeof DEF[k]&&Array.isArray(c[k])===Array.isArray(DEF[k]))o[k]=c[k];return o};
+const good=t=>t.p?!!(PR[t.r]&&Array.isArray(t.p)&&t.p.length&&t.p.every(x=>PR[t.r].by[x.t])):!!(RG[t.r]&&t.s);
+let col=null,ct,busy=Promise.resolve(),dirty=false;
+function set(c,q){cfg={...cfg,...clean(c)};local();opts(q);out();dirty=true;clearTimeout(ct);ct=setTimeout(pushCfg,900)}
+const send=f=>busy=busy.then(f).catch(()=>sync('雲端這次沒存成功，內容仍在這台電腦。'));
+function pushCfg(){if(!col||!dirty)return;send(async()=>{const j=JSON.stringify(cfg);await col.doc('cfg').set({j});if(j===JSON.stringify(cfg))dirty=false})}
+function push(t){if(col)send(async()=>{await col.doc(t.id).set({n:t.n,r:t.r,j:JSON.stringify(t.p?{p:t.p}:{int:t.int||'',s:t.s})});t.up=1;local()})}
+function pushF(f){if(col)send(async()=>{const {id,up,...o}=f;await col.doc(id).set({k:'fix',...o});if(f.done===o.done)f.up=1;local()})}
+function drop(t){if(col)send(()=>col.doc(t.id).delete())}
+const sync=m=>$('sync').textContent=m;
+function merge(s){const L=[],F=[];for(const d of s.docs){try{const v=d.data();if(v.k==='fix'){const f={id:d.id,t:v.t,w:String(v.w||''),d:String(v.d||''),v:String(v.v||''),done:v.done?1:0,re:String(v.re||''),up:1};if(okF(f))F.push(f);continue}const j=JSON.parse(v.j);if(d.id==='cfg'){if(!dirty){cfg={...DEF,...clean(j)};if(![$('oMhz'),$('oDoc')].includes(document.activeElement))opts();out()}}else{const t={id:d.id,n:String(v.n),r:v.r,...(j.p?{p:j.p}:{int:j.int,s:j.s}),up:1};if(good(t))L.push(t)}}catch(e){}}
+ const join=(L,cur)=>{const ids=new Set(L.map(t=>t.id)),own=cur.filter(t=>!t.up&&ids.has(t.id)),wait=cur.filter(t=>!t.up&&!ids.has(t.id));return [[...L.map(t=>own.find(m=>m.id===t.id)||t),...wait],[...wait,...own]]};
+ const [T,tw]=join(L,tpl),[G,fw]=join(F.sort((a,b)=>a.id<b.id?-1:1),fix);tpl=T;fix=G;local();pre();tList();fList();return [tw,fw]}
+async function cloud(){const off='範本與設定存在這台電腦的瀏覽器。要帶到別台，用下面的匯出與匯入。';sync(off);if(!(window.claude&&window.claude.use))return;
+ try{const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),id=user&&await user.id();if(!db||!id)return;const c=db.collection('data/users/'+id);let first=true;const tm=setTimeout(()=>sync('雲端還沒回應，先使用這台電腦存的範本。'),10000);sync('正在讀取你帳號裡的範本…');
+  c.onSnapshot(s=>{if(s.metadata.fromCache)return;clearTimeout(tm);col=c;const w=merge(s);if(first){first=false;w[0].forEach(push);w[1].forEach(pushF);pushCfg()}sync('範本與設定已同步到你的 Claude 帳號，換電腦登入打開同一個連結就有。病人內容不會上傳。')},()=>{clearTimeout(tm);col=null;sync(off);fList()})}catch(e){sync(off)}}
+function tList(){$('tList').innerHTML=tpl.map(t=>`<div class="ch"><span>${E((PR[t.r]||RG[t.r]).zh)}${t.p?'介入':''}：${E(t.n)}</span><button class="lk" data-tdel="${E(t.id)}">刪除</button></div>`).join('')}
+const start=s=>{if(s&&s.ex)st={...fresh(),...s};if(s&&s.fd)$('fT').value=s.fd;opts();tList();draw();fList();cloud()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({...st,fd:$('fT').value,pt:{},lock:{...st.lock,H:undefined}}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>

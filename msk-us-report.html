@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>肌骨超音波報告</title>
+<meta name="claude:search" content="骨骼肌肉超音波報告產生器。選部位與左右側，逐一點選結構正常或異常、病灶型態與量測，右側即時產生英文報告（Examination、Technique、Findings、Impression），可分段或整份複製貼上。也可記錄超音波導引注射、抽吸、鈣化沖洗、神經阻斷與脊椎介入。含肩、肘、腕、手指、髖、膝、踝、前足、大小腿、周邊神經與軟組織腫塊的掃描檢核。Musculoskeletal ultrasound (MSK US, RMSK style) structured report builder with scan checklist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#24365a;--mute:#546482;--line:#c6d3e6;--bline:#7e97bb;--nor:#1f62c4;--abn:#c9252b;--link:#1f62c4;--act:#1f62c4;--acton:#fff;--sel:#d5e6fc;--rule:#8fb2e2;--need:#b86a00;--sn:#1f62c4;--sa:#c9252b;--tip:#2f5590;--warn:#ffefc2;--warnink:#5a4100;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding:190px 0 84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+::placeholder{color:var(--mute);opacity:1}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+header{background:var(--bg);border-bottom:2px solid var(--rule);color:var(--ink);position:sticky;top:0;z-index:5;padding:12px 20px 14px}
+.w{max-width:1500px;margin:auto}
+.top{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;line-height:1.2;margin:0 auto 0 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+header button{background:transparent;border:1px solid transparent;color:var(--ink);border-radius:6px;min-height:38px;padding:0 12px}
+header button:hover{border-color:var(--link)}
+header .ln{background:var(--card);border-color:var(--bline)}
+nav button[aria-selected=true]{background:var(--act);color:var(--acton);font-weight:700}
+nav i{font-style:normal;margin-left:5px;font-size:13px}
+.ex{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:0}
+header .seg button{background:var(--card);border:1px solid var(--bline);border-radius:0;margin-left:-1px;min-width:52px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}.seg button:last-child{border-radius:0 6px 6px 0}
+header .seg button[aria-pressed=true]{background:var(--act);color:var(--acton);font-weight:700;border-color:var(--act)}
+.need .seg{outline:2px solid var(--need);outline-offset:2px;border-radius:6px}
+.strip{display:flex;gap:3px 10px;flex:1 1 300px;align-items:center}
+.strip div{display:flex;gap:3px;flex:1}
+header .strip button{flex:1;min-height:22px;padding:0;border-radius:3px;background:var(--card);border:1px solid var(--bline)}
+header .strip button.x{background:transparent;border-style:dashed}
+header .strip button.n{background:var(--sn);border-color:var(--sn)}header .strip button.a{background:var(--sa);border-color:var(--sa)}
+#cnt{font-variant-numeric:tabular-nums;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,470px);gap:32px;max-width:1540px;margin:auto;padding:16px 20px 90px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;padding:6px 0}
+.row>b{font-weight:600;font-size:15px;color:var(--mute);padding-top:7px}
+.ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.c{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:36px;padding:3px 11px;text-align:left}
+.c:hover{border-color:var(--link)}
+.c.on{background:var(--sel);border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:600}
+.c.r{border:2px solid var(--abn)}
+.gh{display:flex;align-items:baseline;gap:10px;border-top:2px solid var(--rule);padding-top:10px;margin-top:18px}
+h2{font-size:20px;line-height:1.2;margin:0}
+.gh small{color:var(--mute);font-size:14px;margin-right:auto}
+.gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:0 28px}
+.st{border-bottom:1px solid var(--line);padding:7px 0}
+.st.a{grid-column:1/-1}
+.sh{display:flex;align-items:center;gap:10px}
+.nm{flex:1;line-height:1.3}.nm b{font-weight:600;display:block}.nm small{color:var(--mute);font-size:13px;display:block}
+.nm em{font-style:normal;font-size:13px;font-weight:400;color:var(--mute);margin-left:6px}
+.v{display:flex}.v button{border:1px solid var(--line);background:var(--card);min-height:38px;min-width:58px}
+.v button:first-child{border-radius:6px 0 0 6px}.v button:last-child{border-radius:0 6px 6px 0;border-left:0}
+.v button:hover{border-color:var(--link)}
+.st.n .v button:first-child{background:var(--nor);border-color:var(--nor);color:#fff;font-weight:700}
+.st.a .v button:last-child{background:var(--abn);border-color:var(--abn);color:#fff;font-weight:700}
+.bd{padding:6px 0 8px}
+.ms{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;padding-top:4px}
+.ms label,.fl label{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+input[type=text],input[type=number],input[type=date],textarea{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:38px;padding:5px 9px;font-size:16px}
+input[type=number]{width:76px}
+.wide{width:100%}
+.hint{font-size:14px;color:var(--mute);margin:3px 0;line-height:1.45}
+.fd{border:1px solid var(--rule);border-radius:8px;padding:8px 14px 10px;margin-top:8px}
+.fd h3{font-size:16px;margin:0 0 2px;color:var(--ink)}
+.fl{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 10px;padding:4px 0;align-items:center}
+.fl>span:first-child{color:var(--mute);font-size:15px}
+.lk{background:none;border:0;color:var(--link);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;min-height:32px;font-size:15px}
+.b{background:var(--act);color:var(--acton);border:1px solid var(--act);border-radius:6px;min-height:40px;padding:0 14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:38px;padding:0 12px}.g:hover{border-color:var(--link)}
+.big{width:100%;min-height:50px;font-size:18px;font-weight:700}
+#al p{background:var(--warn);color:var(--warnink);padding:7px 12px;margin:0 0 5px;border-radius:6px;font-size:15px}
+aside{position:sticky;top:186px;align-self:start;max-height:calc(100vh - 266px);overflow:auto;padding:3px}
+.oh{display:flex;align-items:center;gap:8px;margin:12px 0 3px}.oh h3{margin:0;font-size:17px}.oh .g{margin-left:auto;min-height:34px}
+.out textarea{width:100%;display:block;resize:vertical;font:15px/1.5 Consolas,"Courier New","Microsoft JhengHei",monospace}
+.out.lock textarea{border:2px solid var(--link)}
+details{border-top:1px solid var(--line);padding:5px 0}summary{cursor:pointer;font-weight:600;min-height:34px;padding:5px 0}
+.op{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:15px}
+.ck{display:flex;gap:7px;align-items:center;min-height:36px;font-size:15px}
+#fx{position:fixed;right:20px;bottom:78px;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;background:var(--card);border:2px solid var(--rule);border-radius:10px;padding:10px 16px 14px;z-index:8;box-shadow:0 6px 24px #24365a33}
+#fx .oh{margin:0}#fx textarea{display:block;margin:6px 0}#fL{margin-top:10px}
+.fi{border-top:1px solid var(--line);padding:7px 0}.fi p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.fi.done p{color:var(--mute)}.fi small{color:var(--mute);font-size:14px}.fi small b{color:var(--abn)}.fi.done small b{color:var(--nor)}.fi .lk{margin-right:12px}
+#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:var(--tip);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+#toast button{white-space:nowrap;background:none;border:0;color:inherit;text-decoration:underline;min-height:32px}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:2px solid var(--rule);padding:8px 20px;z-index:6}#bar .w{display:flex;gap:8px}#toOut{display:none;white-space:nowrap;color:var(--link);font-weight:600}
+.fx{animation:f 1.3s}@keyframes f{0%,60%{background:var(--warn)}}
+select{border:1px solid var(--line);background:var(--card);border-radius:6px;min-height:38px;padding:5px 9px;font-size:16px;max-width:100%}
+#mode button{min-height:40px;padding:0 16px;font-size:17px}
+.pc{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin-top:14px}
+.pc .sh{border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:4px}.pc .nm b{font-size:18px}
+.ref{background:var(--sel);border-radius:6px;padding:7px 12px;margin:6px 0;font-size:15px;line-height:1.5}.ref p{margin:0}.ref .cau{color:var(--abn);font-weight:600}
+.dg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-left:3px solid var(--rule);padding:3px 0 3px 10px;flex:1 1 100%}.dg>b{min-width:128px;font-weight:600}
+.dg label,.row label{display:inline-flex;gap:6px;align-items:center;font-size:15px}
+@media(max-width:1040px){header{position:static;padding-inline:16px}html{scroll-padding:12px 0 84px}main{grid-template-columns:minmax(0,1fr);gap:8px;padding-inline:16px}aside{position:static;max-height:none;border-top:2px solid var(--rule);padding-top:10px}
+#bar{padding-inline:16px}#toOut{display:block}}
+@media(max-width:640px){#fx{right:12px}.row{grid-template-columns:minmax(0,1fr)}.row>b{padding-top:0}.strip{flex-basis:100%}.fl{grid-template-columns:minmax(0,1fr);gap:2px}.gs{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.c,.b,.g,.v button,header button{min-height:44px}header .strip button{min-height:26px}}
+@media(prefers-reduced-motion:reduce){.fx{animation:none;outline:3px solid var(--link)}}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <div class="top"><h1>肌骨超音波報告</h1><span id="mode"></span><span id="more" class="ch"></span><button class="ln" id="fxB" aria-expanded="false" aria-controls="fx">修改清單</button><button class="ln" id="clear">下一位（清空）</button></div>
+ <nav id="tabs" role="tablist" aria-label="部位"></nav>
+ <div class="ex" id="ex"></div>
+</div></header>
+<main>
+ <div>
+  <div id="al" role="status"></div>
+  <div id="pre"></div>
+  <div id="form"></div>
+  <div id="post"></div>
+ </div>
+ <aside id="out">
+  <div id="outs"></div>
+  <p class="hint">可以直接在框內修改；改過的段落會停止自動更新，按「還原自動」恢復。病人內容只留在這個分頁，不儲存也不上傳，關閉或重新整理就消失。</p>
+  <details><summary>病人資料（選填，會印在報告開頭）</summary><div class="op">
+   <label for="p-name">姓名</label><input type="text" id="p-name" data-p="name" autocomplete="off">
+   <label for="p-no">病歷號</label><input type="text" id="p-no" data-p="no" autocomplete="off">
+   <label for="p-ref">開單醫師</label><input type="text" id="p-ref" data-p="ref" autocomplete="off">
+   <label for="p-date">檢查日期</label><input type="date" id="p-date" data-p="date"></div>
+   <p class="hint">日期沒填就用今天。</p></details>
+  <details><summary>報告格式與儀器（會記住）</summary>
+   <div class="op"><span>Findings</span><span class="ch" id="oStyle"></span><span>預設範圍</span><span class="ch" id="oInt"></span><span>探頭</span><span class="ch" id="oProbe"></span>
+   <label for="oMhz">頻率 MHz</label><input type="text" id="oMhz" placeholder="例：5-18" autocomplete="off"><label for="oDoc">判讀醫師</label><input type="text" id="oDoc" placeholder="印在報告最後，可不填" autocomplete="off"></div>
+   <label class="ck"><input type="checkbox" id="oPlanes"> 寫明長軸與短軸皆掃描</label>
+   <label class="ck"><input type="checkbox" id="oTec"> 報告包含 Technique</label></details>
+  <details id="tp"><summary>我的範本</summary>
+   <p class="hint">把目前這個部位的勾選存成範本，下次同部位一鍵帶入。病人資料、適應症不會存進去；結構的補充文字會存，請先刪掉可辨識病人的內容。介入範本會存術式、路徑、針具與藥物劑量；同意、確認項目、抽吸結果和疼痛分數不會存。</p>
+   <div class="ch"><input type="text" id="tName" placeholder="範本名稱" autocomplete="off"><button class="b" id="tSave">儲存</button></div>
+   <div id="tList"></div><p class="hint" id="sync"></p>
+   <textarea id="tIO" class="wide" rows="2" aria-label="範本與設定的匯出匯入文字" placeholder="離線檔換電腦：按匯出，把文字帶到另一台貼進來再按匯入"></textarea>
+   <div class="ch"><button class="g" id="tExp">匯出並複製</button><button class="g" id="tImp">匯入</button></div></details>
+ </aside>
+</main>
+<div id="bar"><div class="w"><button class="g" id="toOut">看報告</button><button class="b big" id="endCopy" data-copy="ALL">一鍵複製整份報告</button></div></div>
+<section id="fx" role="dialog" aria-label="修改清單" hidden>
+ <div class="oh"><h2>修改清單</h2><button class="g" id="fxX">關閉</button></div>
+ <p class="hint">看到哪裡要改就寫一句，會一起記下目前的部位。請不要寫病人資料。</p>
+ <textarea id="fT" class="wide" rows="3" aria-label="要改什麼" placeholder="例：膝關節少了 Hoffa 脂肪墊&#10;例：把「…」這句改成「…」"></textarea>
+ <div class="ch"><button class="b" id="fAdd">記下來</button><span class="hint" id="fW"></span></div>
+ <div id="fL"></div>
+ <p class="hint" id="fS"></p>
+ <button class="g" id="fCopy">複製清單，貼給 Claude</button>
+</section>
+<div id="toast" role="status" hidden></div>
+<script>
+// 欄位：O = 選項（可多選），N = 數字。選項寫法 'english|中文'，英文會進報告。
+const O=(k,zh,s,m)=>({k,zh,m:m?1:0,o:s.split(';').map(x=>{const [en,z]=x.split('|');return {en,z:z||en}})});
+const N=(k,zh,u='mm')=>({k,zh,u});
+const SEV=O('sev','程度','mild|輕度;moderate|中度;severe|重度');
+const AMT=O('amt','量','trace|微量;small|少量;moderate|中量;large|大量');
+const DOP=O('dop','Doppler','none|無血流;mild|輕度;moderate|中度;marked|明顯');
+const SAX=N('sax','短軸'),LAX=N('lax','長軸'),DEP=N('dep','深度');
+
+// ---------- 異常發現。t = Findings 句子，i = Impression 句子（{n} = 側別＋結構名，{P} = 側別），w = Impression 排序權重，rec = 建議項目
+// c：n 名稱、ln 加上位置的名稱、base 去掉 tendon/bursa 的名稱、pl 複數、s 結構設定、f 其他已選發現、M 量測句、In Impression 用名稱
+const FIND={
+ tend:{zh:'肌腱病變',w:50,loc:1,f:()=>[SEV,O('fx','表現','thickened|增厚;heterogeneous|不均質',1),DOP],
+  t:(v,c)=>`The ${c.ln} ${c.be} ${and([...(v.fx||[]),'hypoechoic'])} with loss of the normal fibrillar echotexture${dop(v)}, compatible with ${sp(v.sev)}tendinosis${c.dx}.`,
+  i:(v,c)=>c.f.ptt||c.f.ftt?'':`${sp(v.sev)}tendinosis of the ${c.In}${c.dx}`},
+ ptt:{zh:'部分撕裂',w:85,loc:1,f:s=>[O('surf','層面',s.surf||'superficial|淺層;deep|深層;intrasubstance|腱內'),SAX,LAX,N('pct','佔厚度','%')],
+  t:(v,c)=>`There is ${an(sp(v.surf)+'partial-thickness tear')} of the ${c.ln}${ms(v)}${v.pct?`, involving approximately ${v.pct}% of the tendon thickness`:''}.`,
+  i:(v,c)=>`${sp(v.surf)}partial-thickness tear of the ${c.In}${par(sz(v),v.pct?`approximately ${v.pct}% of tendon thickness`:'')}${c.f.tend?' with background tendinosis':''}`},
+ ftt:{zh:'全層撕裂',w:95,loc:1,f:s=>[O('ext','範圍','focal|局部;full-width|全寬（完全斷裂）'),N('sax','寬度（短軸）'),N('lax','長度（長軸）'),N('ret','回縮'),...(s.bic?[N('bic','前緣距肱二頭')]:[])],
+  t:(v,c)=>`There is ${an(sp(v.ext)+'full-thickness tear')} of the ${c.ln}${ms(v)}${v.ret?`, with ${v.ret} mm of tendon retraction`:''}.${v.bic?` The anterior margin of the tear is ${v.bic} mm posterior to the intra-articular biceps tendon.`:''}`,
+  i:(v,c)=>`${sp(v.ext)}full-thickness tear of the ${c.In}${par(sz(v),v.ret?v.ret+' mm retraction':'')}${c.f.tend?' with background tendinosis':''}`},
+ calc:{zh:'鈣化',w:62,loc:1,f:()=>[O('form','型態','arc-shaped|弧形;fragmented|碎片;nodular|結節;cystic|囊狀'),O('shd','聲影','with posterior acoustic shadowing|有;with faint posterior acoustic shadowing|淡;without posterior acoustic shadowing|無'),SAX,LAX,DOP],
+  t:(v,c)=>`${cap(an(sp(v.form)+(v.form==='cystic'?'':'hyperechoic ')+'calcific deposit'))}${v.shd?' '+v.shd:''} is present within the ${c.ln}${ms(v)}${dop(v)}.`,
+  i:(v,c)=>`calcific tendinosis of the ${c.In}${par(sz(v))}`},
+ teno:{zh:'腱鞘炎',w:66,f:()=>[O('amt','腱鞘積液','trace|微量;small|少量;moderate|中量;large|大量'),O('syn','滑膜','synovial hypertrophy|增生'),N('thk','腱鞘厚度'),DOP],
+  t:(v,c)=>`The ${c.base} tendon sheath is ${v.amt||v.syn?'distended by '+and([v.amt&&`${an(v.amt)} amount of fluid`,v.syn]):'thickened and hypoechoic'}${v.thk?`, measuring ${v.thk} mm`:''}${dop(v)}, compatible with tenosynovitis.`,
+  i:(v,c)=>`${c.P}${c.base} tenosynovitis${c.s.tdx?` (${c.s.tdx})`:''}`},
+ shef:{zh:'腱鞘積液（關節來源）',w:40,f:()=>[AMT],
+  t:(v,c)=>`${v.amt?cap(an(v.amt))+' amount of fluid':'Fluid'} is present within the ${c.base} tendon sheath, which may communicate with the glenohumeral joint.`,
+  i:(v,c)=>`fluid within the ${c.P}${c.base} tendon sheath, which may reflect a glenohumeral joint effusion`},
+ para:{zh:'腱旁組織炎',w:52,f:()=>[DOP],
+  t:(v,c)=>`The paratenon of the ${c.n} is thickened and hypoechoic${dop(v)}, compatible with paratendinitis.`,
+  i:(v,c)=>`paratendinitis of the ${c.In}`},
+ enth:{zh:'附著點病變',w:36,f:()=>[O('fx','表現','cortical irregularity|皮質不規則;enthesophyte formation|骨贅;erosion|侵蝕',1),DOP],
+  t:(v,c)=>{const a=v.fx&&v.fx.length?v.fx:['cortical irregularity'];return `${cap(and(a))} ${a.length>1?'are':'is'} noted at the osseous attachment of the ${c.n}${dop(v)}.`},
+  i:(v,c)=>`enthesopathy at the attachment of the ${c.In}`},
+ sub:{zh:'動態脫位',w:56,f:s=>[O('deg','程度','subluxation|半脫位;dislocation|脫位'),...(s.dir?[O('dir','方向',s.dir)]:[])],
+  t:(v,c)=>`${cap(v.deg||'subluxation')} of the ${c.n}${v.dir?' '+v.dir:''} is demonstrated with ${c.s.dyn||'dynamic maneuvers'}.`,
+  i:(v,c)=>`dynamic ${v.deg||'subluxation'} of the ${c.In}`},
+ post:{zh:'術後',w:32,f:()=>[O('st','修補','intact|完整;recurrent tear|再斷裂')],
+  t:(v,c)=>`Postoperative changes of prior repair of the ${c.n} are present${v.st?v.st==='intact'?', and the repair is intact':', with a recurrent tendon defect':''}.`,
+  i:(v,c)=>v.st==='recurrent tear'?`recurrent tear after repair of the ${c.In}`:`postoperative changes of the ${c.In}${v.st?', repair intact':''}`},
+ strn:{zh:'肌肉拉傷／撕裂',w:76,loc:1,f:()=>[O('gr','分級','1|1 級 無斷裂;2|2 級 部分;3|3 級 完全'),SAX,LAX,N('hem','血腫最大徑')],
+  t:(v,c)=>`${v.gr==='3'?`There is complete fiber disruption of the ${c.ln}${ms(v)}, compatible with a grade 3 (complete) tear`:v.gr==='2'?`There is partial fiber disruption of the ${c.ln}${ms(v)}, compatible with a grade 2 (partial) tear`:`The ${c.ln} ${c.sh('shows')} ill-defined altered echogenicity without discrete fiber disruption${ms(v)}, compatible with ${v.gr?'a grade 1 strain':'muscle injury'}`}.${v.hem?` An associated hematoma measures ${v.hem} mm in maximal dimension.`:''}`,
+  i:(v,c)=>`${v.gr==='3'?'grade 3 (complete) tear':v.gr==='2'?'grade 2 (partial) tear':v.gr?'grade 1 strain':'muscle injury'} of the ${c.In}${par(sz(v),v.hem?`hematoma ${v.hem} mm`:'')}`},
+ atro:{zh:'脂肪浸潤／萎縮',w:46,f:()=>[SEV,O('bulk','肌肉量','reduced|減少;preserved|保留')],
+  t:(v,c)=>`The ${c.n} ${c.sh('shows')} increased echogenicity${v.bulk?` with ${v.bulk} muscle bulk`:''}, compatible with ${sp(v.sev)}fatty infiltration${v.bulk==='reduced'?' and atrophy':''}.`,
+  i:(v,c)=>`${sp(v.sev)}fatty infiltration${v.bulk==='reduced'?' and atrophy':''} of the ${c.In}`},
+ spr:{zh:'扭傷（纖維連續）',w:60,f:()=>[O('ac','時期','acute|急性;remote|陳舊'),N('thk','厚度'),DOP],
+  t:(v,c)=>`The ${c.n} ${c.be} thickened${v.thk?` (${v.thk} mm)`:''} and hypoechoic with intact fibers${dop(v)}, compatible with ${v.ac?an(v.ac+' sprain'):'a sprain'}.`,
+  i:(v,c)=>`${sp(v.ac)}sprain of the ${c.In} without fiber discontinuity`},
+ lpt:{zh:'部分撕裂',w:78,loc:1,f:()=>[SAX,LAX],
+  t:(v,c)=>`There is partial fiber disruption of the ${c.ln}${ms(v)}, compatible with a partial-thickness tear.`,
+  i:(v,c)=>`partial-thickness tear of the ${c.In}${par(sz(v))}`},
+ lft:{zh:'完全撕裂',w:90,loc:1,f:()=>[N('gap','斷端間距')],
+  t:(v,c)=>`There is complete fiber discontinuity of the ${c.ln}${v.gap?` with a ${v.gap} mm gap`:''}, compatible with a full-thickness tear.`,
+  i:(v,c)=>`full-thickness tear of the ${c.In}${par(v.gap?v.gap+' mm gap':'')}`},
+ lax:{zh:'壓力測試鬆弛',w:72,f:()=>[N('gap','患側開口'),N('ctl','健側開口')],
+  t:(v,c)=>`With ${c.s.stress||'stress maneuvers'}, there is abnormal widening${v.gap?` measuring ${v.gap} mm`:''}${v.ctl?`, compared with ${v.ctl} mm on the contralateral side${v.gap?` (difference ${r1(v.gap-v.ctl)} mm)`:''}`:''}, compatible with laxity of the ${c.n}.`,
+  i:(v,c)=>`laxity of the ${c.In} with ${c.s.stress||'stress maneuvers'}`},
+ avul:{zh:'撕脫骨折',w:80,rec:'xr',f:()=>[N('size','骨片')],
+  t:(v,c)=>`${v.size?cap(an(v.size+' mm hyperechoic osseous fragment')):'A hyperechoic osseous fragment'} is present at the attachment of the ${c.n}, compatible with an avulsion fracture.`,
+  i:(v,c)=>`avulsion fracture at the attachment of the ${c.In}${par(v.size?v.size+' mm fragment':'')}`},
+ eff:{zh:'積液',w:56,loc:1,f:()=>[AMT,O('ech','內容','anechoic|無回音;complex|混濁／有內回音'),DEP],
+  t:(v,c)=>`There is ${an(sp(v.amt)+sp(v.ech)+(c.s.jn||c.ln.replace(/joints$/,'joint'))+' effusion')}${c.s.jn?' distending the '+c.s.n:''}${v.dep?`, measuring ${v.dep} mm in depth`:''}${v.ech==='complex'?', with internal echoes':''}.`,
+  i:(v,c)=>`${sp(v.amt)}${sp(v.ech==='complex'?'complex':'')}${c.In} effusion`},
+ syn:{zh:'滑膜增生',w:68,loc:1,f:()=>[SEV,DOP],
+  t:(v,c)=>`${cap(sp(v.sev)+'hypoechoic, poorly compressible synovial hypertrophy')} is present at the ${c.ln}${dop(v)}.`,
+  i:(v,c)=>`${v.dop&&v.dop!=='none'?'active synovitis':'synovial hypertrophy'} of the ${c.In}`},
+ oa:{zh:'退化性關節炎',w:48,loc:1,f:s=>[SEV,...(s.ocomp?[O('cmp','腔室','medial|內側;lateral|外側;patellofemoral|髕股',1)]:[]),O('fx','表現','marginal osteophytes|骨刺;joint space narrowing|關節間隙變窄;cartilage thinning|軟骨變薄;capsular distension|關節囊膨隆',1)],
+  t:(v,c)=>{const a=v.fx&&v.fx.length?v.fx:['degenerative changes'];return `${cap(and(a))} ${a.length>1||/s$/.test(a[0])?'are':'is'} noted at the ${c.ln}, compatible with ${sp(v.sev)}osteoarthritis${v.cmp&&v.cmp.length?`, involving the ${and(v.cmp)} compartment${v.cmp.length>1?'s':''}`:''}.`},
+  i:(v,c)=>`${sp(v.sev)}osteoarthritis of the ${c.In}${v.cmp&&v.cmp.length?`, ${and(v.cmp)} compartment${v.cmp.length>1?'s':''}`:''}`},
+ ero:{zh:'骨侵蝕',w:67,loc:1,f:()=>[N('size','大小'),DOP],
+  t:(v,c)=>`${v.size?cap(an(v.size+' mm cortical erosion')):'Cortical erosion'} is present at the ${c.ln}${dop(v)}.`,
+  i:(v,c)=>`erosive change of the ${c.In}`},
+ crys:{zh:'結晶沉積',w:70,loc:1,rec:'ua',f:()=>[O('fx','表現','double contour sign|雙軌徵;tophus|痛風石;hyperechoic aggregates|高回音聚集;chondrocalcinosis|軟骨內鈣化（CPPD）',1),DOP],
+  t:(v,c)=>{const a=v.fx&&v.fx.length?v.fx:['crystal deposition'];return `${cap(and(a))} ${a.length>1||/s$/.test(a[0])&&!/osis$/.test(a[0])?'are':'is'} noted at the ${c.ln}${dop(v)}.`},
+  i:(v,c)=>`${(v.fx||[]).length===1&&v.fx[0]==='chondrocalcinosis'?'findings suggestive of calcium pyrophosphate deposition':(v.fx||[]).length?'findings suggestive of monosodium urate deposition (gout)':'crystal deposition'} at the ${c.In}`},
+ body:{zh:'關節內游離體',w:54,f:()=>[N('size','大小')],
+  t:(v,c)=>`${v.size?cap(an(v.size+' mm echogenic intra-articular body')):'An echogenic intra-articular body'} is seen within the ${c.n}.`,
+  i:(v,c)=>`intra-articular body within the ${c.In}${par(v.size?v.size+' mm':'')}`},
+ caps:{zh:'增厚（冰凍肩）',w:64,f:()=>[DOP],
+  t:(v,c)=>`The ${c.n} is thickened${c.M}${dop(v)}.`,
+  i:(v,c)=>`thickening of the ${c.In}, supportive of adhesive capsulitis in the appropriate clinical setting`},
+ ftr:{zh:'疑似撕裂',w:64,loc:1,rec:'mri',f:()=>[N('size','裂隙長度')],
+  t:(v,c)=>`A hypoechoic cleft${v.size?` measuring ${v.size} mm`:''} is seen within the ${c.ln}, suspicious for a tear.`,
+  i:(v,c)=>`suspected tear of the ${c.In}`},
+ degn:{zh:'退化',w:38,loc:1,f:()=>[],
+  t:(v,c)=>`The ${c.ln} is abnormally hypoechoic and heterogeneous, compatible with degeneration.`,
+  i:(v,c)=>`degenerative change of the ${c.In}`},
+ extr:{zh:'外凸',w:44,f:()=>[N('size','外凸')],
+  t:(v,c)=>`The ${c.n} is extruded${v.size?` by ${v.size} mm`:''} beyond the joint margin.`,
+  i:(v,c)=>`extrusion of the ${c.In}${par(v.size?v.size+' mm':'')}`},
+ pcy:{zh:'旁囊腫',w:57,f:()=>[SAX,LAX],
+  t:(v,c)=>`There is a ${c.s.pcy||'paralabral'} cyst adjacent to the ${c.n}${ms(v)}.`,
+  i:(v,c)=>`${c.s.pcy||'paralabral'} cyst adjacent to the ${c.In}${par(sz(v))}`},
+ burs:{zh:'滑囊擴張／滑囊炎',w:58,f:()=>[N('thk','厚度'),O('ct','內容','simple fluid|單純液體;complex fluid|混濁液體;synovial hypertrophy|滑膜增生',1),DOP],
+  t:(v,c)=>`The ${c.n} ${c.be} distended${v.ct&&v.ct.length?' by '+and(v.ct):''}${v.thk?`, measuring ${v.thk} mm in thickness`:''}${dop(v)}, compatible with bursitis.`,
+  i:(v,c)=>`${c.P}${c.base} bursitis`},
+ enl:{zh:'神經腫大',w:74,loc:1,rec:'ncs',f:()=>[O('fx','表現','hypoechoic|低回音;loss of the fascicular pattern|束狀消失;flattening|壓扁;increased vascularity|血流增加',1)],
+  t:(v,c)=>{const a=v.fx||[],h=a.includes('hypoechoic'),b=a.filter(x=>x!=='hypoechoic');return `The ${c.ln} is enlarged${h?' and hypoechoic':''}${b.length?' with '+and(b):''}${c.M}.`},
+  i:(v,c)=>`enlargement of the ${c.In}${par(c.csa)}${c.s.ent?', supportive of '+c.s.ent:', compatible with focal neuropathy'}`},
+ comp:{zh:'外在壓迫',w:71,loc:1,f:()=>[O('by','壓迫來源','a ganglion cyst|腱鞘囊腫;an osteophyte|骨刺;an accessory muscle|副肌;a fibrous band|纖維束;scar tissue|疤痕;tenosynovitis|腱鞘炎;a soft tissue mass|腫塊')],
+  t:(v,c)=>`The ${c.ln} is compressed by ${v.by||'an adjacent structure'}.`,
+  i:(v,c)=>`extrinsic compression of the ${c.In} by ${v.by||'an adjacent structure'}`},
+ nma:{zh:'神經瘤／神經鞘瘤',w:75,loc:1,rec:'mri',f:()=>[SAX,LAX,DOP],
+  t:(v,c)=>`A hypoechoic fusiform mass is in continuity with the ${c.ln}${ms(v)}${dop(v)}.`,
+  i:(v,c)=>`mass in continuity with the ${c.In}${par(sz(v))}, suggestive of a neuroma or peripheral nerve sheath tumor`},
+ ntr:{zh:'神經斷裂',w:92,loc:1,rec:'ncs',f:()=>[N('gap','斷端間距')],
+  t:(v,c)=>`There is discontinuity of the ${c.ln}${v.gap?` with a ${v.gap} mm gap`:''}.`,
+  i:(v,c)=>`discontinuity of the ${c.In}${par(v.gap?v.gap+' mm gap':'')}`},
+ nvar:{zh:'正常變異',w:15,f:s=>[O('fx','變異',s.nvar||'accessory muscle|副肌',1)],
+  t:(v,c)=>{const a=v.fx&&v.fx.length?v.fx:['anatomic variation'];return `${cap(and(a))} ${a.length>1?'are':'is'} noted as an anatomic variant.`},
+  i:(v,c)=>v.fx&&v.fx.length?`anatomic variant: ${and(v.fx)}`:''},
+ fas:{zh:'筋膜增厚',w:60,loc:1,f:()=>[DOP],
+  t:(v,c)=>`The ${c.ln} is thickened and hypoechoic${c.M}${dop(v)}, compatible with ${c.s.fdx||'fasciopathy'}.`,
+  i:(v,c)=>`${c.P}${c.s.fdx||'fasciopathy'}${par(c.mm)}`},
+ fib:{zh:'纖維瘤',w:55,loc:1,f:()=>[SAX,LAX,DOP],
+  t:(v,c)=>`A hypoechoic fusiform nodule is present within the ${c.ln}${ms(v)}${dop(v)}, compatible with a fibroma.`,
+  i:(v,c)=>`fibroma of the ${c.In}${par(sz(v))}`},
+ pthk:{zh:'滑車增厚',w:62,f:()=>[N('thk','厚度'),O('trg','動態','triggering|有卡住;no triggering|無卡住'),DOP],
+  t:(v,c)=>`The ${c.n} ${c.be} thickened${v.thk?` (${v.thk} mm)`:''} and hypoechoic${dop(v)}${v.trg?`, with ${v.trg} of the flexor tendon on dynamic imaging`:''}.`,
+  i:(v,c)=>`thickening of the ${c.In}${c.s.id==='a1'?`, compatible with stenosing flexor tenosynovitis (trigger ${c.thumb?'thumb':'finger'})`:''}`},
+ prup:{zh:'滑車斷裂',w:82,f:()=>[N('bow','肌腱離骨')],
+  t:(v,c)=>`With resisted flexion, the flexor tendons are displaced volarly${v.bow?`, ${v.bow} mm from the phalanx`:''} (bowstringing), compatible with rupture of the ${c.n}.`,
+  i:(v,c)=>`rupture of the ${c.In} with bowstringing${par(v.bow?v.bow+' mm':'')}`},
+ cyst:{zh:'囊腫',w:59,loc:1,f:s=>[SAX,LAX,DEP,O('fx','表現','septations|分隔;internal debris|內有雜質;a neck extending toward the joint|連向關節的頸',1),...(s.rup?[O('rup','破裂','rupture|有')]:[])],
+  t:(v,c)=>`There is ${an(c.s.cy)}${c.lp}${ms(v)}${v.fx&&v.fx.length?`, with ${and(v.fx)}`:''}.${v.rup?' Hypoechoic fluid tracking from its inferior margin is compatible with rupture.':''}`,
+  i:(v,c)=>`${c.P}${c.s.cy}${par(sz(v))}${v.rup?' with evidence of rupture':''}`},
+ step:{zh:'骨皮質中斷',w:86,loc:1,rec:'xr',f:()=>[N('size','階差'),DOP],
+  t:(v,c)=>`There is cortical discontinuity of the ${c.ln}${v.size?` with a ${v.size} mm step-off`:''}${dop(v)}, compatible with a fracture.`,
+  i:(v,c)=>`cortical step-off of the ${c.In}, compatible with a fracture`},
+ irr:{zh:'皮質不規則',w:28,loc:1,f:()=>[],
+  t:(v,c)=>`The cortex of the ${c.ln} is irregular.`,i:(v,c)=>`cortical irregularity of the ${c.In}`},
+ thin:{zh:'軟骨變薄／缺損',w:47,loc:1,f:()=>[SEV],
+  t:(v,c)=>`There is ${sp(v.sev)}irregular thinning of the ${c.ln}${c.M}.`,
+  i:(v,c)=>`${sp(v.sev)}thinning of the ${c.In}`},
+ dynp:{zh:'動態陽性',w:52,f:s=>[O('how','表現',s.how,1),O('pain','症狀','reproduction of symptoms|誘發疼痛')],
+  t:(v,c)=>`With ${c.s.dyn}, ${v.how&&v.how.length?and(v.how)+(v.how.length>1?' are':' is')+' demonstrated':'the examination is abnormal'}${v.pain?', with '+v.pain:''}.`,
+  i:(v,c)=>`${c.s.di.replace('{P}',c.P)}`},
+ mass:{zh:'軟組織腫塊',w:81,f:()=>[SAX,LAX,DEP,O('lay','層次','subcutaneous|皮下（深筋膜以上）;intramuscular|肌肉內;deep|深筋膜以下'),O('ech','回音','anechoic|無回音;hypoechoic|低回音;isoechoic|等回音;hyperechoic|高回音;heterogeneous|不均質'),O('mar','邊界','well-defined|清楚;ill-defined|不清楚'),O('cmp','可壓性','compressible|可壓;noncompressible|不可壓'),O('enh','後方','posterior acoustic enhancement|回音增強;posterior acoustic shadowing|聲影'),DOP,O('sus','傾向','a lipoma|脂肪瘤;a ganglion cyst|腱鞘囊腫;an epidermal inclusion cyst|表皮囊腫;a peripheral nerve sheath tumor|神經鞘瘤;a tenosynovial giant cell tumor|腱鞘巨細胞瘤;a hematoma|血腫;an abscess|膿瘍;an indeterminate mass|無法定性')],
+  t:(v,c)=>`There is ${an([v.mar,v.cmp,v.ech].filter(Boolean).join(', ')+(v.mar||v.cmp||v.ech?' ':'')+sp(v.lay)+'soft tissue mass')}${ms(v)}${v.enh?`, with ${v.enh}`:''}${v.dop?v.dop==='none'?', without internal vascularity on Doppler imaging':`, with ${v.dop} internal vascularity on Doppler imaging`:''}.`,
+  i:(v,c)=>`${c.P}${sp(v.lay)}soft tissue mass${par(sz(v))}${v.sus&&!/indeterminate/.test(v.sus)?`, most compatible with ${v.sus}`:', indeterminate'}`},
+ fb:{zh:'異物',w:79,f:()=>[N('size','長度'),N('skin','距皮膚'),O('art','假影','posterior acoustic shadowing|聲影;comet-tail artifact|彗星尾'),O('rx','周圍','surrounding hypoechoic reaction|低回音反應')],
+  t:(v,c)=>`${v.size?cap(an(v.size+' mm linear echogenic foreign body')):'An echogenic foreign body'}${v.art?' with '+v.art:''} is present${v.skin?` ${v.skin} mm deep to the skin surface`:''}${v.rx?', with '+v.rx:''}.`,
+  i:(v,c)=>`${c.P}soft tissue foreign body${par(v.size?v.size+' mm':'',v.skin?v.skin+' mm deep to the skin':'')}`},
+ coll:{zh:'積液／血腫／膿瘍',w:77,f:()=>[SAX,LAX,DEP,O('ech','內容','anechoic|無回音;complex|混濁'),DOP,O('sus','傾向','a seroma|血清腫;a hematoma|血腫;an abscess|膿瘍')],
+  t:(v,c)=>`There is ${an(sp(v.ech)+'fluid collection')}${ms(v)}${v.dop?v.dop==='none'?', without peripheral hyperemia on Doppler imaging':`, with ${v.dop} peripheral hyperemia on Doppler imaging`:''}.`,
+  i:(v,c)=>`${c.P}soft tissue fluid collection${par(sz(v))}${v.sus?', compatible with '+v.sus:''}`},
+ cell:{zh:'皮下水腫',w:42,f:()=>[DOP],
+  t:(v,c)=>`The subcutaneous tissue is thickened with a reticular ("cobblestone") pattern of hypoechoic fluid${dop(v)}.`,
+  i:(v,c)=>`${c.P}subcutaneous edema${v.dop&&v.dop!=='none'?' with hyperemia, suggestive of cellulitis':''}`},
+};
+
+// ---------- 結構種類：可選的異常、正常句、逐項式的正常短句
+const KIND={
+ tendon:{f:['tend','ptt','ftt','calc','enth','para','sub'],n:(N,b)=>`The ${N} ${b} normal, without tendinosis or tear.`,s:'Normal, without tendinosis or tear.'},
+ sheath:{f:['teno','tend','ptt','ftt','calc','sub'],n:(N,b)=>`The ${N} ${b} normal, without tendinosis, tear, or tenosynovitis.`,s:'Normal, without tendinosis, tear, or tenosynovitis.'},
+ cuff:{f:['tend','ptt','ftt','calc','enth','post'],n:(N,b)=>`The ${N} ${b} normal, without tendinosis, tear, or calcification.`,s:'Normal, without tendinosis, tear, or calcification.'},
+ muscle:{f:['strn','atro'],n:(N,b)=>`The ${N} ${b} normal in bulk and echogenicity.`,s:'Normal in bulk and echogenicity.'},
+ ligament:{f:['spr','lpt','lft','lax','avul'],n:(N,b)=>`The ${N} ${b} intact.`,s:'Intact.'},
+ joint:{f:['eff','syn','oa','ero','crys','body'],n:N=>`No effusion or synovial hypertrophy at the ${N}.`,s:'No effusion or synovial hypertrophy.'},
+ bursa:{f:['burs','calc'],n:N=>`No abnormal distension of the ${N}.`,s:'No abnormal distension.'},
+ nerve:{f:['enl','comp','sub','nma','ntr','nvar'],n:(N,b)=>`The ${N} ${b} normal in size and echotexture.`,s:'Normal in size and echotexture.'},
+ fibro:{f:['ftr','degn','extr','pcy'],n:N=>`Limited evaluation of the ${N} is unremarkable.`,s:'Unremarkable on limited evaluation.'},
+ fascia:{f:['fas','lpt','lft','fib','enth'],n:(N,b)=>`The ${N} ${b} normal in thickness and echotexture.`,s:'Normal in thickness and echotexture.'},
+ pulley:{f:['pthk','prup'],n:(N,b)=>`The ${N} ${b} normal.`,s:'Normal.'},
+ cyst:{f:['cyst'],n:()=>'',s:'None identified.'},
+ bone:{f:['step','irr'],n:N=>`The cortex of the ${N} is smooth and continuous.`,s:'Smooth and continuous cortex.'},
+ cart:{f:['thin','crys'],n:(N,b)=>`The ${N} ${b} normal in thickness and echogenicity.`,s:'Normal in thickness and echogenicity.'},
+ capsule:{f:['caps'],n:(N,b)=>`The ${N} ${b} not thickened.`,s:'Not thickened.'},
+ dyn:{f:['dynp'],n:()=>'',s:'Normal.'},
+ mass:{f:['mass'],n:()=>'',s:'None identified.'},
+ fluid:{f:['coll','cell'],n:()=>'',s:'None identified.'},
+ fb:{f:['fb'],n:()=>'',s:'None identified.'},
+};
+
+// ---------- 量測：{k,zh,u,at 報告用位置,ref 參考值說明,hi 超過就提醒}
+const J='Jacobson 4e';
+const CSA=(at,ref,hi)=>({k:'csa',zh:'CSA',u:'mm2',at,ref,hi});
+const THK=(zh,ref,hi)=>({k:'thk',zh,u:'mm',ref,hi});
+const CUFFLOC='anterior|前緣;mid|中段;posterior|後緣;distal insertional|遠端附著處;at the critical zone|critical zone;at the myotendinous junction|肌腱肌腹交界';
+const CUFFSURF='articular-sided|關節側;bursal-sided|滑囊側;intrasubstance|腱內';
+const TLOC='proximal|近端;mid|中段;distal|遠端;at the myotendinous junction|肌腱肌腹交界';
+const MLOC='proximal|近端;mid|中段;distal|遠端;at the myotendinous junction|肌腱肌腹交界;at the myofascial interface|肌筋膜交界';
+const RAY='first|第 1;second|第 2;third|第 3;fourth|第 4;fifth|第 5';
+const WEB='in the first web space|第 1 趾間;in the second web space|第 2 趾間;in the third web space|第 3 趾間;in the fourth web space|第 4 趾間';
+
+// 結構：[代號, 中文, 英文, 種類, 其他設定]。req:0 = 加掃項目，不算在完整檢查內
+const S=(id,zh,n,k,x={})=>({id,zh,n,k,req:1,...x});
+const REGIONS=[
+{id:'shoulder',zh:'肩',en:'shoulder',g:[
+ ['Anterior','前側',[
+  S('lhb','肱二頭長頭肌腱','biceps brachii long head tendon','sheath',{f:['teno','shef','tend','ptt','ftt','sub'],loc:'in the bicipital groove|二頭溝內;intra-articular|關節內段;at the myotendinous junction|肌腱肌腹交界',dyn:'external rotation',dir:'medially, superficial to the subscapularis tendon|向內，肩胛下肌表面;medially, into the subscapularis tendon|向內，進入肩胛下肌;medially, deep to the subscapularis tendon|向內，肩胛下肌深面'}),
+  S('ssc','肩胛下肌肌腱','subscapularis tendon','cuff',{surf:CUFFSURF,loc:'superior|上段;mid|中段;inferior|下段;at the myotendinous junction|肌腱肌腹交界'}),
+  S('chl','喙肱韌帶','coracohumeral ligament','capsule',{req:0,m:[THK('厚度',`冰凍肩平均約 3 mm，對照組約 1.3 mm（${J}）`)]}),
+  S('scd','喙突下夾擠（動態）','subcoracoid impingement','dyn',{req:0,dyn:'dynamic internal rotation',how:'narrowing of the coracohumeral interval|喙肱間隙變窄;impingement of the subscapularis tendon|肩胛下肌受夾',di:'dynamic findings of {P}subcoracoid impingement',norm:'No sonographic evidence of subcoracoid impingement with dynamic internal rotation.'}),
+ ]],
+ ['Superior and lateral','上側與外側',[
+  S('ssp','棘上肌腱','supraspinatus tendon','cuff',{surf:CUFFSURF,loc:CUFFLOC,bic:1}),
+  S('isp','棘下肌腱','infraspinatus tendon','cuff',{surf:CUFFSURF,loc:CUFFLOC}),
+  S('tm','小圓肌腱','teres minor tendon','cuff',{surf:CUFFSURF,loc:CUFFLOC}),
+  S('sasd','肩峰下滑囊','subacromial-subdeltoid bursa','bursa',{ref:`滑囊壁間液體超過 1 到 2 mm 才算積液（${J}）`}),
+  S('acj','肩鎖關節','acromioclavicular joint','joint'),
+  S('imp','肩峰下夾擠（動態）','subacromial impingement','dyn',{dyn:'dynamic abduction',how:'bunching of the subacromial-subdeltoid bursa|滑囊堆積;impaired gliding of the supraspinatus tendon|棘上肌滑動受阻;contact between the greater tuberosity and the acromion|大結節碰肩峰',di:'dynamic findings of {P}subacromial impingement',norm:'No sonographic evidence of subacromial impingement with dynamic abduction.'}),
+ ]],
+ ['Posterior','後側',[
+  S('ghj','盂肱關節後隱窩','glenohumeral joint','joint'),
+  S('plab','後盂唇','posterior labrum','fibro',{pcy:'paralabral'}),
+  S('cmus','旋轉肌肌腹','supraspinatus and infraspinatus muscles','muscle',{pl:1,f:['atro','strn'],loc:MLOC}),
+  S('sgn','肩胛上／棘盂切跡','suprascapular and spinoglenoid notches','cyst',{req:0,pl:1,cy:'paralabral cyst',loc:'at the suprascapular notch|肩胛上切跡;at the spinoglenoid notch|棘盂切跡',norm:'No paralabral cyst at the suprascapular or spinoglenoid notch.'}),
+  S('axr','腋下隱窩','axillary recess capsule','capsule',{req:0,m:[THK('厚度',`≥ 3.2 mm 支持冰凍肩（${J}）；作者的筆記用 > 4 mm 並和對側比`,3.2)]}),
+ ]]],
+ ind:['shoulder pain|肩痛','limited range of motion|活動受限','shoulder weakness|無力','evaluate for rotator cuff tear|評估旋轉肌撕裂','evaluate for adhesive capsulitis|評估冰凍肩','calcific tendinosis|鈣化追蹤','trauma|外傷'],
+ q:[['旋轉肌肌腱病變','ssp','tend'],['棘上肌部分撕裂','ssp','ptt'],['棘上肌全層撕裂','ssp','ftt'],['鈣化性肌腱炎','ssp','calc'],['肩峰下滑囊炎','sasd','burs'],['二頭長頭腱鞘炎','lhb','teno'],['肩鎖關節退化','acj','oa'],['冰凍肩','axr','caps']],
+ neg:[[['ssp','isp','ssc','tm'],['ptt','ftt'],'No sonographic evidence of rotator cuff tear.']]},
+
+{id:'elbow',zh:'肘',en:'elbow',g:[
+ ['Anterior','前側',[
+  S('ajr','前關節隱窩','anterior elbow joint recess','joint',{jn:'elbow joint'}),
+  S('bic','遠端二頭肌腱','distal biceps brachii tendon','tendon',{f:['tend','ptt','ftt','enth'],loc:'at the radial tuberosity|橈骨粗隆;at the myotendinous junction|肌腱肌腹交界'}),
+  S('bra','肱肌','brachialis muscle','muscle',{loc:MLOC}),
+  S('medn','正中神經','median nerve','nerve',{loc:'at the level of the pronator teres|旋前圓肌處',m:[CSA('at the elbow')]}),
+ ]],
+ ['Lateral','外側',[
+  S('cet','伸肌總腱','common extensor tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],dx:'lateral epicondylitis',loc:'superficial|淺層;deep|深層;anterior|前側;posterior|後側'}),
+  S('lcl','外側副韌帶複合體','lateral collateral ligament complex','ligament',{stress:'varus stress'}),
+  S('rhd','橈骨頭與肱骨小頭','radial head and capitellum','bone'),
+  S('radn','橈神經／後骨間神經','radial nerve','nerve',{loc:'at the arcade of Frohse (posterior interosseous nerve)|Frohse 弓（PIN）;at the level of the radiocapitellar joint|橈肱關節處',m:[CSA('at the elbow')],ent:'radial tunnel or posterior interosseous nerve entrapment'}),
+ ]],
+ ['Medial','內側',[
+  S('cft','屈肌總腱','common flexor tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],dx:'medial epicondylitis',loc:'superficial|淺層;deep|深層'}),
+  S('ucl','尺側副韌帶前束','anterior bundle of the ulnar collateral ligament','ligament',{stress:'valgus stress',ref:`外翻壓力下開口比對側多 1 mm 以上視為異常（${J}）`}),
+  S('uln','尺神經（肘隧道）','ulnar nerve','nerve',{loc:'at the cubital tunnel|肘隧道;proximal to the cubital tunnel|肘隧道近端',dyn:'elbow flexion',dir:'over the medial epicondyle|越過內上髁;over the medial epicondyle with the medial head of the triceps|連同三頭肌內側頭',ent:'ulnar neuropathy at the elbow (cubital tunnel syndrome)',m:[CSA('at the site of maximal enlargement at the elbow',`> 9 mm² 或比近端大 2.8 倍以上為異常（${J}）；作者的筆記用 > 10 mm²、肘／前臂比 > 1.5`,9),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+ ]],
+ ['Posterior','後側',[
+  S('pjr','後關節隱窩','posterior elbow joint recess','joint',{jn:'elbow joint'}),
+  S('tri','三頭肌腱','triceps brachii tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],loc:TLOC}),
+  S('olb','鷹嘴滑囊','olecranon bursa','bursa'),
+ ]]],
+ ind:['elbow pain|肘痛','lateral elbow pain|外側肘痛','medial elbow pain|內側肘痛','ulnar-sided numbness|尺側麻','evaluate for tendon abnormality|評估肌腱','elbow swelling|腫脹'],
+ q:[['網球肘','cet','tend'],['網球肘併部分撕裂','cet','ptt'],['高爾夫球肘','cft','tend'],['肘隧道症候群','uln','enl'],['尺神經脫位','uln','sub'],['鷹嘴滑囊炎','olb','burs'],['肘關節積液','pjr','eff']],
+ neg:[[['cet','cft','bic','tri'],['ptt','ftt'],'No sonographic evidence of tendon tear.']]},
+
+{id:'wrist',zh:'腕',en:'wrist',g:[
+ ['Volar','掌側',[
+  S('medn','正中神經','median nerve','nerve',{loc:'at the carpal tunnel inlet|腕隧道入口;at the carpal tunnel outlet|腕隧道出口',ent:'carpal tunnel syndrome',nvar:'bifid median nerve|分叉正中神經;persistent median artery|永存正中動脈;accessory muscle in the carpal tunnel|副肌',m:[CSA('at the wrist crease',`< 6 mm² 多可排除，> 12 mm² 支持 CTS；比旋前方肌處多 2 mm² 以上也支持（${J}）。作者的筆記：腕／前臂比 > 1.4`,12),{k:'rfc',zh:'旋前方肌處 CSA',u:'mm2',at:'at the pronator quadratus'}]}),
+  S('flx','屈指肌腱','flexor tendons','sheath',{pl:1}),
+  S('vjr','掌側關節隱窩','volar wrist joint recesses','joint',{pl:1,jn:'wrist joint'}),
+  S('fcr','橈側腕屈肌腱','flexor carpi radialis tendon','sheath'),
+  S('vgc','掌側腱鞘囊腫','volar ganglion cyst','cyst',{cy:'volar ganglion cyst',loc:'between the radial artery and the flexor carpi radialis tendon|橈動脈與 FCR 之間'}),
+  S('guy','尺神經（Guyon 管）','ulnar nerve at the ulnar tunnel','nerve',{ent:'ulnar neuropathy at the wrist',m:[CSA('at the ulnar tunnel')]}),
+ ]],
+ ['Dorsal','背側',[
+  S('c1','第一伸肌腔室（APL、EPB）','first extensor compartment tendons','sheath',{pl:1,tdx:'de Quervain tenosynovitis',nvar:'intracompartmental septum|腔室內隔',f:['teno','tend','ptt','ftt','nvar']}),
+  S('c2','第二到第五伸肌腔室','second through fifth extensor compartment tendons','sheath',{pl:1}),
+  S('ecu','尺側腕伸肌腱','extensor carpi ulnaris tendon','sheath',{dyn:'forearm supination',dir:'out of the ulnar groove|離開尺骨溝'}),
+  S('djr','背側橈腕與中腕關節','dorsal radiocarpal and midcarpal joints','joint',{pl:1,ref:`背側隱窩撐開 > 4 mm 為異常（${J}）`}),
+  S('druj','遠端橈尺關節','distal radioulnar joint','joint'),
+  S('sl','舟月韌帶背側','dorsal scapholunate ligament','ligament',{stress:'ulnar deviation and clenched-fist stress'}),
+  S('dgc','背側腱鞘囊腫','dorsal ganglion cyst','cyst',{cy:'dorsal ganglion cyst',loc:'superficial to the scapholunate ligament|舟月韌帶表面'}),
+  S('tfcc','三角纖維軟骨','triangular fibrocartilage complex','fibro'),
+ ]]],
+ ind:['hand numbness|手麻','evaluate for carpal tunnel syndrome|評估腕隧道','radial-sided wrist pain|橈側腕痛','ulnar-sided wrist pain|尺側腕痛','wrist swelling|腫脹','palpable lump|摸到腫塊'],
+ q:[['腕隧道症候群','medn','enl'],['媽媽手','c1','teno'],['背側腱鞘囊腫','dgc','cyst'],['掌側腱鞘囊腫','vgc','cyst'],['ECU 腱鞘炎','ecu','teno'],['TFCC 疑似撕裂','tfcc','ftr'],['腕關節滑膜炎','djr','syn']],
+ neg:[[['medn'],['enl','comp'],'No sonographic evidence of median nerve enlargement at the carpal tunnel.']]},
+
+{id:'finger',zh:'手指',en:'finger',sub:[['thumb','拇指'],['index finger','食指'],['middle finger','中指'],['ring finger','無名指'],['little finger','小指']],g:[
+ ['Volar','掌側',[
+  S('a1','A1 滑車','A1 pulley','pulley'),
+  S('a2','A2 到 A4 滑車','A2 through A4 pulleys','pulley',{pl:1,f:['prup','pthk'],ref:`肌腱離骨 ≤ 1 mm 為正常，A2 處 > 3 mm 表示 A2 完全斷裂（${J}）`}),
+  S('ft','屈肌腱','flexor tendons','sheath',{pl:1,loc:TLOC}),
+  S('vp','掌側板','volar plate','ligament',{f:['spr','lpt','lft','avul']}),
+ ]],
+ ['Dorsal and collateral','背側與側副',[
+  S('et','伸肌腱','extensor tendon','tendon',{f:['tend','ptt','ftt','enth'],loc:'at the central slip insertion|中央腱束附著;at the terminal tendon insertion|末節附著'}),
+  S('sb','矢狀束','sagittal bands','ligament',{pl:1,f:['spr','lpt','lft','sub'],dyn:'metacarpophalangeal joint flexion'}),
+  S('col','側副韌帶','collateral ligaments','ligament',{pl:1,sg:'collateral ligament',stress:'valgus and varus stress',loc:'ulnar|尺側;radial|橈側'}),
+ ]],
+ ['Joints','關節',[
+  S('mcp','掌指關節','metacarpophalangeal joint','joint'),
+  S('ip','指間關節','interphalangeal joints','joint',{pl:1,sg:'interphalangeal joint',loc:'proximal|近端（PIP）;distal|遠端（DIP）'}),
+ ]]],
+ ind:['finger pain|手指痛','triggering|板機','finger swelling|腫脹','trauma|外傷','evaluate for inflammatory arthritis|評估發炎性關節炎'],
+ q:[['板機指','a1','pthk'],['屈肌腱鞘炎','ft','teno'],['掌指關節滑膜炎','mcp','syn'],['指間關節退化','ip','oa'],['側副韌帶撕裂','col','lpt']],
+ neg:[[['ft','et'],['ptt','ftt'],'No sonographic evidence of tendon tear.']]},
+
+{id:'hip',zh:'髖',en:'hip',g:[
+ ['Anterior and medial','前側與內側',[
+  S('hj','髖關節','hip joint','joint',{m:[{k:'cap',zh:'前關節囊到股骨頸',u:'mm',at:'at the anterior femoral neck',ref:'正常 < 7 mm（作者的髖關節超音波筆記）',hi:7,lab:'anterior capsular distance'}]}),
+  S('alab','前盂唇','anterior labrum','fibro',{pcy:'paralabral'}),
+  S('ilt','髂腰肌腱','iliopsoas tendon','tendon',{f:['tend','ptt','ftt','calc']}),
+  S('ilb','髂腰肌滑囊','iliopsoas bursa','bursa'),
+  S('rf','股直肌起點','rectus femoris origin','tendon',{f:['tend','ptt','ftt','calc','enth'],loc:'at the direct head|直頭;at the indirect head|反折頭'}),
+  S('sar','縫匠肌','sartorius muscle','muscle',{loc:MLOC}),
+  S('add','內收肌起點','proximal adductor tendons','tendon',{pl:1,f:['tend','ptt','ftt','enth']}),
+  S('psy','恥骨聯合','pubic symphysis','joint',{req:0,f:['oa','ero']}),
+  S('isn','髂腰肌彈響（動態）','snapping iliopsoas tendon','dyn',{req:0,dyn:'dynamic hip motion',how:'abrupt snapping of the iliopsoas tendon|髂腰肌腱彈跳',di:'{P}snapping iliopsoas tendon',norm:'No snapping of the iliopsoas tendon with dynamic hip motion.'}),
+ ]],
+ ['Lateral','外側',[
+  S('gmed','臀中肌腱','gluteus medius tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],loc:'at the lateral facet|外側面;at the superoposterior facet|後上面'}),
+  S('gmin','臀小肌腱','gluteus minimus tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],loc:'at the anterior facet|前側面'}),
+  S('tb','大轉子滑囊','greater trochanteric bursae','bursa',{pl:1}),
+  S('itb','髂脛束與闊筋膜張肌','iliotibial tract','fascia',{f:['fas','lpt','lft'],fdx:'iliotibial tract thickening'}),
+  S('lsn','外側彈響（動態）','lateral snapping hip','dyn',{req:0,dyn:'dynamic hip flexion and extension',how:'snapping of the iliotibial tract over the greater trochanter|髂脛束彈過大轉子;snapping of the gluteus maximus over the greater trochanter|臀大肌彈過大轉子',di:'{P}lateral (external) snapping hip',norm:'No snapping over the greater trochanter with dynamic imaging.'}),
+ ]],
+ ['Posterior','後側',[
+  S('ham','腿後肌起點','hamstring tendon origin','tendon',{req:0,f:['tend','ptt','ftt','calc','enth'],loc:'at the conjoint tendon|共同腱;at the semimembranosus tendon|半膜肌腱'}),
+  S('isb','坐骨滑囊','ischial bursa','bursa',{req:0}),
+  S('pir','梨狀肌','piriformis muscle','muscle',{req:0}),
+  S('sci','坐骨神經','sciatic nerve','nerve',{req:0,loc:'deep to the piriformis muscle|梨狀肌下;adjacent to the ischial tuberosity|坐骨粗隆旁',m:[CSA('at the gluteal region')]}),
+  S('sij','薦髂關節','sacroiliac joint','joint',{req:0,f:['oa','syn']}),
+ ]]],
+ ind:['hip pain|髖痛','groin pain|鼠蹊痛','lateral hip pain|外側髖痛','buttock pain|臀部痛','snapping hip|彈響髖','evaluate for joint effusion|評估積液'],
+ q:[['髖關節積液','hj','eff'],['臀中肌腱病變','gmed','tend'],['臀小肌腱病變','gmin','tend'],['大轉子滑囊炎','tb','burs'],['腿後肌起點病變','ham','tend'],['髖關節退化','hj','oa'],['前盂唇疑似撕裂','alab','ftr']],
+ neg:[[['gmed','gmin'],['ptt','ftt'],'No sonographic evidence of gluteal tendon tear.'],[['hj'],['eff'],'No hip joint effusion.']]},
+
+{id:'knee',zh:'膝',en:'knee',g:[
+ ['Anterior','前側',[
+  S('qt','股四頭肌腱','quadriceps tendon','tendon',{f:['tend','ptt','ftt','calc','enth'],loc:TLOC}),
+  S('pt','髕腱','patellar tendon','tendon',{f:['tend','ptt','ftt','calc','enth','para'],loc:'proximal|近端;mid|中段;distal|遠端'}),
+  S('kj','膝關節（髕上隱窩）','knee joint','joint',{ocomp:1}),
+  S('abur','髕前與髕下滑囊','prepatellar and infrapatellar bursae','bursa',{pl:1}),
+  S('troc','股骨滑車軟骨','femoral trochlear cartilage','cart',{m:[THK('厚度','正常 > 2 mm（作者的膝關節超音波筆記）')]}),
+  S('ret','髕骨支持帶','patellar retinacula','ligament',{pl:1,sg:'patellar retinaculum',f:['spr','lpt','lft'],loc:'medial|內側;lateral|外側'}),
+ ]],
+ ['Medial','內側',[
+  S('mcl','內側副韌帶','medial collateral ligament','ligament',{stress:'valgus stress',loc:'at the femoral attachment|股骨端;at the tibial attachment|脛骨端;mid|中段',ref:`股骨端厚度 > 6 mm 或脛骨端 > 3.6 mm 支持受傷；外翻開口 < 5、5 到 10、> 10 mm 為 1、2、3 級（${J}）`}),
+  S('mm','內側半月板體部','anterior horn and body of the medial meniscus','fibro',{pcy:'parameniscal'}),
+  S('pes','鵝足肌腱與滑囊','pes anserine bursa','bursa'),
+ ]],
+ ['Lateral','外側',[
+  S('itb','髂脛束','iliotibial tract','fascia',{f:['fas','lpt','lft'],fdx:'iliotibial band syndrome'}),
+  S('lcl','外側副韌帶','lateral collateral ligament','ligament',{stress:'varus stress'}),
+  S('bf','股二頭肌腱','biceps femoris tendon','tendon',{f:['tend','ptt','ftt','enth']}),
+  S('pop','膕肌腱','popliteus tendon','sheath',{f:['tend','ptt','ftt','teno']}),
+  S('cpn','總腓神經','common peroneal nerve','nerve',{loc:'at the fibular neck|腓骨頸',ent:'common peroneal neuropathy at the fibular neck',m:[CSA('at the fibular neck')]}),
+  S('lm','外側半月板體部','anterior horn and body of the lateral meniscus','fibro',{pcy:'parameniscal'}),
+ ]],
+ ['Posterior','後側',[
+  S('bk','膕窩囊腫','popliteal (Baker) cyst','cyst',{cy:'popliteal (Baker) cyst',rup:1}),
+  S('phm','半月板後角','posterior horns of the menisci','fibro',{pl:1,sg:'posterior horn',loc:'of the medial meniscus|內側;of the lateral meniscus|外側',pcy:'parameniscal'}),
+  S('pcl','後十字韌帶','posterior cruciate ligament','ligament',{req:0,f:['spr','lpt','lft']}),
+  S('mgo','腓腸肌內側頭','medial head of the gastrocnemius muscle','muscle',{req:0,loc:MLOC}),
+ ]]],
+ ind:['knee pain|膝痛','anterior knee pain|前膝痛','medial knee pain|內側膝痛','knee swelling|腫脹','popliteal fullness|膕窩腫脹','evaluate for osteoarthritis|評估退化','trauma|外傷'],
+ q:[['退化性關節炎','kj','oa'],['膝關節積液','kj','eff'],['滑膜炎','kj','syn'],['Baker 囊腫','bk','cyst'],['髕腱病變','pt','tend'],['股四頭肌腱病變','qt','tend'],['鵝足滑囊炎','pes','burs'],['內側副韌帶扭傷','mcl','spr'],['內側半月板外凸','mm','extr'],['軟骨結晶','troc','crys']],
+ neg:[[['qt','pt'],['ptt','ftt'],'No sonographic evidence of extensor mechanism tear.'],[['bk'],['cyst'],'No popliteal cyst.']]},
+
+{id:'ankle',zh:'踝',en:'ankle',g:[
+ ['Anterior','前側',[
+  S('ttj','脛距關節','anterior tibiotalar joint recess','joint',{jn:'ankle joint'}),
+  S('ta','脛前肌腱','tibialis anterior tendon','sheath'),
+  S('ehl','伸拇長肌腱','extensor hallucis longus tendon','sheath'),
+  S('edl','伸趾長肌腱','extensor digitorum longus tendon','sheath'),
+ ]],
+ ['Medial','內側',[
+  S('tp','脛後肌腱','tibialis posterior tendon','sheath',{loc:'retromalleolar|內踝後;at the navicular insertion|舟狀骨附著',ref:`腱鞘撐開 > 5.8 mm 表示脛後肌腱功能不全（${J}）`}),
+  S('fdl','屈趾長肌腱','flexor digitorum longus tendon','sheath'),
+  S('fhl','屈拇長肌腱','flexor hallucis longus tendon','sheath'),
+  S('tn','脛神經（跗隧道）','tibial nerve','nerve',{loc:'at the tarsal tunnel|跗隧道',ent:'tarsal tunnel syndrome',m:[CSA('at the tarsal tunnel')]}),
+  S('del','三角韌帶','deltoid ligament','ligament',{stress:'eversion stress'}),
+  S('spg','彈簧韌帶','spring ligament','ligament',{req:0,f:['spr','lpt','lft']}),
+ ]],
+ ['Lateral','外側',[
+  S('per','腓骨長短肌腱','peroneus longus and brevis tendons','sheath',{pl:1,loc:'retromalleolar|外踝後;inframalleolar|外踝下',dyn:'ankle dorsiflexion and eversion',dir:'anterior to the lateral malleolus|越過外踝前方;within the retromalleolar groove (intrasheath)|鞘內脫位'}),
+  S('atfl','前距腓韌帶','anterior talofibular ligament','ligament',{stress:'anterior drawer stress'}),
+  S('cfl','跟腓韌帶','calcaneofibular ligament','ligament',{stress:'inversion stress'}),
+  S('aitfl','前下脛腓韌帶','anterior inferior tibiofibular ligament','ligament',{stress:'external rotation stress'}),
+ ]],
+ ['Posterior','後側',[
+  S('ach','阿基里斯腱','Achilles tendon','tendon',{f:['tend','ptt','ftt','calc','enth','para','post'],loc:'mid|中段;distal insertional|附著處;at the myotendinous junction|肌腱肌腹交界',m:[THK('前後徑')]}),
+  S('rcb','跟骨後滑囊','retrocalcaneal bursa','bursa',{ref:'正常可見少量液體（ACR–AIUM）'}),
+  S('pf','足底筋膜','plantar fascia','fascia',{fdx:'plantar fasciopathy',loc:'at its calcaneal origin|跟骨起點;distal|遠端',m:[THK('厚度','≥ 4 mm 支持足底筋膜炎（作者的足踝超音波筆記）',4)]}),
+ ]]],
+ ind:['ankle pain|踝痛','ankle sprain|踝扭傷','heel pain|足跟痛','posterior ankle pain|後踝痛','evaluate for tendon tear|評估肌腱撕裂','plantar numbness|足底麻'],
+ q:[['前距腓韌帶扭傷','atfl','spr'],['前距腓韌帶撕裂','atfl','lft'],['足底筋膜炎','pf','fas'],['阿基里斯腱病變','ach','tend'],['跟骨後滑囊炎','rcb','burs'],['腓骨肌腱鞘炎','per','teno'],['腓骨肌腱脫位','per','sub'],['脛後肌腱鞘炎','tp','teno'],['踝關節積液','ttj','eff']],
+ neg:[[['ach','tp','per','ta'],['ptt','ftt'],'No sonographic evidence of tendon tear.'],[['atfl','cfl','aitfl'],['lpt','lft'],'No sonographic evidence of lateral ankle or syndesmotic ligament tear.']]},
+
+{id:'foot',zh:'前足',en:'forefoot',g:[
+ ['Joints','關節',[
+  S('mtp','蹠趾關節','metatarsophalangeal joints','joint',{pl:1,sg:'metatarsophalangeal joint',loc:RAY}),
+  S('mtip','趾間關節','interphalangeal joints','joint',{pl:1,sg:'interphalangeal joint',req:0,loc:RAY}),
+  S('ppl','蹠側板','plantar plates','ligament',{pl:1,sg:'plantar plate',f:['spr','lpt','lft'],loc:RAY}),
+ ]],
+ ['Intermetatarsal','趾間',[
+  S('mor','趾間神經','interdigital nerves','nerve',{pl:1,f:['mor'],loc:WEB,ref:`Morton 神經瘤 > 5 mm 較可能有症狀（${J}）`}),
+  S('imb','蹠骨間滑囊','intermetatarsal bursae','bursa',{pl:1,ref:`第 1 到 3 趾間寬度 < 3 mm 多為無症狀（${J}）`}),
+ ]],
+ ['Tendons and bone','肌腱與骨',[
+  S('fx','屈肌與伸肌腱','flexor and extensor tendons','sheath',{pl:1}),
+  S('mtb','蹠骨皮質','metatarsals','bone',{pl:1,sg:'metatarsal',loc:RAY}),
+ ]]],
+ ind:['forefoot pain|前足痛','toe numbness|腳趾麻','toe swelling|腳趾腫','evaluate for Morton neuroma|評估 Morton 神經瘤','evaluate for gout|評估痛風','evaluate for stress fracture|評估壓力性骨折'],
+ q:[['Morton 神經瘤','mor','mor'],['蹠趾關節痛風','mtp','crys'],['蹠趾關節滑膜炎','mtp','syn'],['蹠側板撕裂','ppl','lpt'],['蹠骨壓力性骨折','mtb','step']],
+ neg:[[['mor'],['mor'],'No sonographic evidence of interdigital neuroma.']]},
+
+{id:'leg',zh:'大小腿',en:'thigh and calf',g:[
+ ['Thigh','大腿',[
+  S('quad','股四頭肌','quadriceps muscles','muscle',{pl:1,req:0,loc:'at the rectus femoris|股直肌;at the vastus medialis|股內側肌;at the vastus lateralis|股外側肌;at the vastus intermedius|股中間肌;at the myotendinous junction|肌腱肌腹交界'}),
+  S('hams','腿後肌','hamstring muscles','muscle',{pl:1,req:0,loc:'at the biceps femoris|股二頭肌;at the semitendinosus|半腱肌;at the semimembranosus|半膜肌;at the myotendinous junction|肌腱肌腹交界'}),
+  S('addm','內收肌群','adductor muscles','muscle',{pl:1,req:0,loc:'at the myotendinous junction|肌腱肌腹交界'}),
+ ]],
+ ['Calf','小腿',[
+  S('mg','腓腸肌內側頭','medial head of the gastrocnemius muscle','muscle',{req:0,loc:MLOC}),
+  S('lg','腓腸肌外側頭','lateral head of the gastrocnemius muscle','muscle',{req:0,loc:MLOC}),
+  S('sol','比目魚肌','soleus muscle','muscle',{req:0,loc:MLOC}),
+  S('plan','蹠肌腱','plantaris tendon','tendon',{req:0,f:['tend','ptt','ftt']}),
+  S('tan','脛前與外側腔室肌肉','anterior and lateral compartment muscles','muscle',{pl:1,req:0,loc:MLOC}),
+ ]],
+ ['Soft tissue','軟組織',[
+  S('col','積液或血腫','fluid collection or edema','fluid',{req:0,norm:'No soft tissue fluid collection or subcutaneous edema.'}),
+ ]]],
+ ind:['calf pain|小腿痛','thigh pain|大腿痛','muscle injury|肌肉拉傷','leg swelling|腫脹'],
+ q:[['網球腿（腓腸肌內側頭）','mg','strn'],['腿後肌拉傷','hams','strn'],['股四頭肌拉傷','quad','strn'],['血腫／積液','col','coll']],
+ neg:[[['mg','lg','sol'],['strn'],'No sonographic evidence of calf muscle tear.'],[['hams'],['strn'],'No sonographic evidence of hamstring muscle tear.']]},
+
+{id:'nerve',zh:'周邊神經',en:'peripheral nerves',g:[
+ ['Upper limb','上肢',[
+  S('bp','臂神經叢','brachial plexus','nerve',{req:0,loc:'at the interscalene level|斜角肌間;at the supraclavicular level|鎖骨上;at the infraclavicular level|鎖骨下',m:[]}),
+  S('med','正中神經','median nerve','nerve',{req:0,loc:'at the carpal tunnel|腕隧道;at the pronator teres|旋前圓肌;in the forearm|前臂;in the arm|上臂',m:[CSA('at the site of maximal enlargement'),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+  S('uln','尺神經','ulnar nerve','nerve',{req:0,loc:'at the cubital tunnel|肘隧道;at the ulnar tunnel|Guyon 管;in the forearm|前臂;in the arm|上臂',dyn:'elbow flexion',m:[CSA('at the site of maximal enlargement'),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+  S('rad','橈神經','radial nerve','nerve',{req:0,loc:'at the spiral groove|橈神經溝;at the arcade of Frohse|Frohse 弓;at the superficial branch in the forearm|前臂淺支',m:[CSA('at the site of maximal enlargement'),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+  S('ssn','肩胛上神經','suprascapular nerve','nerve',{req:0,loc:'at the suprascapular notch|肩胛上切跡;at the spinoglenoid notch|棘盂切跡',m:[]}),
+ ]],
+ ['Lower limb','下肢',[
+  S('fem','股神經','femoral nerve','nerve',{req:0,loc:'at the inguinal ligament|腹股溝韌帶',m:[CSA('at the inguinal level')]}),
+  S('lfc','股外側皮神經','lateral femoral cutaneous nerve','nerve',{req:0,loc:'at the inguinal ligament|腹股溝韌帶',ent:'meralgia paresthetica',m:[CSA('at the inguinal ligament')]}),
+  S('sap','隱神經','saphenous nerve','nerve',{req:0,loc:'at the adductor canal|內收肌管;at the medial knee|內側膝',m:[]}),
+  S('sci','坐骨神經','sciatic nerve','nerve',{req:0,loc:'at the gluteal region|臀部;in the posterior thigh|大腿後側',m:[CSA('at the site of maximal enlargement')]}),
+  S('cpn','總腓神經','common peroneal nerve','nerve',{req:0,loc:'at the fibular neck|腓骨頸;in the popliteal fossa|膕窩',m:[CSA('at the site of maximal enlargement'),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+  S('tib','脛神經','tibial nerve','nerve',{req:0,loc:'at the tarsal tunnel|跗隧道;in the popliteal fossa|膕窩',m:[CSA('at the site of maximal enlargement'),{k:'rfc',zh:'對照處 CSA',u:'mm2',at:'at the reference level'}]}),
+  S('sur','腓腸神經','sural nerve','nerve',{req:0,loc:'in the posterior calf|小腿後側;at the lateral ankle|外踝',m:[]}),
+ ]]],
+ ind:['numbness|麻','weakness|無力','neuropathic pain|神經痛','evaluate for nerve entrapment|評估神經壓迫','nerve injury|神經損傷'],
+ q:[],neg:[]},
+
+{id:'mass',zh:'軟組織腫塊',en:'soft tissue',site:1,g:[
+ ['Area of concern','病灶處',[
+  S('lump','腫塊','soft tissue mass','mass',{req:0,norm:'No discrete soft tissue mass is identified at the area of concern.'}),
+  S('col','積液、膿瘍或水腫','fluid collection or edema','fluid',{req:0,norm:'No fluid collection or subcutaneous edema.'}),
+  S('fb','異物','foreign body','fb',{req:0,norm:'No foreign body is identified.'}),
+ ]]],
+ ind:['palpable lump|摸到腫塊','soft tissue swelling|腫脹','suspected foreign body|疑似異物','evaluate for abscess|評估膿瘍'],
+ q:[['腫塊','lump','mass'],['膿瘍／積液','col','coll'],['異物','fb','fb']],neg:[]},
+];
+FIND.mor={zh:'Morton 神經瘤',w:76,loc:1,f:()=>[SAX,LAX,O('mul','Mulder 動作','positive|陽性;negative|陰性'),O('cmp','可壓性','noncompressible|不可壓;compressible|可壓')],
+ t:(v,c)=>`There is ${an(sp(v.cmp)+'hypoechoic mass')} in continuity with the interdigital nerve${c.lp}${ms(v)}${v.mul?v.mul==='positive'?', with plantar displacement on the sonographic Mulder maneuver':', without displacement on the sonographic Mulder maneuver':''}.`,
+ i:(v,c)=>`${c.P}interdigital (Morton) neuroma${c.lp}${par(sz(v))}`};
+
+const RECS=[
+ ['mri','MRI 進一步確認','Consider MRI for further characterization if clinically indicated.'],
+ ['ncs','神經電學檢查','Correlation with electrodiagnostic studies is recommended.'],
+ ['xr','X 光對照','Correlation with radiographs is recommended.'],
+ ['ua','尿酸／關節液結晶','Correlation with serum uric acid and, if indicated, synovial fluid crystal analysis is recommended.'],
+ ['asp','超音波導引抽吸或注射','Ultrasound-guided aspiration or injection may be considered if clinically indicated.'],
+ ['cc','臨床對照','Clinical correlation is recommended.'],
+ ['fu','超音波追蹤','Follow-up ultrasound is suggested if symptoms persist.'],
+];
+const LIMS=['body habitus|體型','pain limiting positioning|疼痛無法擺位','limited range of motion|活動度受限','overlying wound or dressing|傷口或敷料','calcification with acoustic shadowing|鈣化聲影遮蔽','postoperative change|術後改變'];
+
+// 報告引擎：輸入狀態，輸出 header / findings / impression / 提醒。不碰畫面，test/ 直接測這個檔。
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const and=(a,w='and')=>{a=a.filter(Boolean);const h=a.some(x=>/ and /.test(x));return a.length<2?a.join(''):a.length===2?a.join(`${h?',':''} ${w} `):a.slice(0,-1).join(', ')+`, ${w} `+a[a.length-1]};
+const an=s=>(/^(an?|the) /.test(s)?'':/^([aeiou]|8|11[ -]|18[ -])/i.test(s)&&!/^(uni|ulnar-|one)/i.test(s)?'an ':'a ')+s;
+const sp=s=>s?s+' ':'';
+const r1=x=>Math.round(x*10)/10;
+const DIMS=[['sax','short axis'],['lax','long axis'],['dep','depth']];
+const sz=v=>{const a=DIMS.filter(d=>v[d[0]]);return a.length?a.map(d=>v[d[0]]).join(' x ')+' mm':''};
+const ms=v=>{const a=DIMS.filter(d=>v[d[0]]);return a.length?`, measuring ${sz(v)} (${a.map(d=>d[1]).join(' x ')})`:''};
+const par=(...a)=>{a=a.filter(Boolean);return a.length?` (${a.join(', ')})`:''};
+const dop=v=>!v.dop?'':v.dop==='none'?', without hyperemia on Doppler imaging':`, with ${v.dop} hyperemia on Doppler imaging`;
+const PREP=/^(at|in|of|between|deep to|adjacent to|proximal to|superficial to) /;
+const NOUN=/ (tendon|ligament|nerve|joint|bursa|muscle|pulley)(s|e)?$/,PLUR={bursa:'bursae'};
+function joinN(names,w0){const m=names.map(n=>NOUN.exec(n)),w=m.map(x=>x&&x[1]);
+ if(names.length>1&&w.every(x=>x&&x===w[0]))return and(names.map((n,i)=>n.slice(0,m[i].index)),w0)+' '+(PLUR[w[0]]||w[0]+'s');
+ return names.length>1?and(names.map((n,i)=>i?'the '+n:n),w0):names[0]}
+
+const SIDEW={R:'right',L:'left',M:'midline'};
+const RG=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+for(const R of REGIONS){R.all=R.g.flatMap(g=>g[2]);R.by=Object.fromEntries(R.all.map(s=>[s.id,s]));R.req=R.all.filter(s=>s.req)}
+const findsOf=s=>s.f||KIND[s.k].f;
+const locOf=s=>s.loc?O('loc','位置',s.loc,1):null;
+const fieldsOf=(fid,s)=>[...(FIND[fid].loc&&s.loc?[locOf(s)]:[]),...FIND[fid].f(s)];
+const keyOf=(r,side,sub)=>[r,side||'',sub||''].join('~');
+const parse=k=>{const [r,side,sub]=k.split('~');return {k,r,side,sub,R:RG[r]}};
+const newExam=()=>({int:'',s:{},foc:'',focT:'',site:''});
+const touched=e=>e&&Object.values(e.s).some(o=>o.v);
+const given=o=>o.v==='a'&&(Object.keys(o.f||{}).length||(o.note||'').trim());
+
+// 部位在句子裡的名稱：right shoulder / right middle finger / right posterior forearm
+function place(x,e){const s=SIDEW[x.side]||'';if(x.R.site)return [s==='midline'?'':s,(e.site||'').trim()||'area of concern'].filter(Boolean).join(' ');return [s,x.sub||x.R.en].filter(Boolean).join(' ')}
+function measure(s,o){ // 量測句、Impression 用的短寫
+ const m=o.m||{},out={M:'',mm:'',csa:''};
+ for(const f of s.m||[]){const v=m[f.k];if(!v)continue;
+  if(f.k==='csa'){const r=m.rfc,rf=(s.m||[]).find(x=>x.k==='rfc');out.csa=`cross-sectional area ${v} mm2`;
+   out.M+=`, with a cross-sectional area of ${v} mm2 ${f.at}`+(r?`, compared with ${r} mm2 ${rf.at} (difference ${r1(v-r)} mm2, ratio ${r1(v/r).toFixed(1)})`:'')}
+  else if(f.k==='thk'){out.mm=v+' mm';out.M+=`, measuring ${v} mm in thickness`}
+  else if(f.k!=='rfc')out.M+=`, with an ${f.lab} of ${v} mm ${f.at}`}
+ return out}
+function ctx(x,s,o,fid,e){const v=o.f[fid],loc=v.loc||[],adj=loc.filter(l=>!PREP.test(l)),pre=loc.filter(l=>PREP.test(l)),one=s.sg&&loc.length===1,n=one?s.sg:s.n,pl=s.pl&&!one;
+ const ln=[s.sg?and(adj):adj.join(', '),n,and(pre)].filter(Boolean).join(' '),P=ctxP(x,e),q=measure(s,o),used={M:false};
+ return {s,n:s.n,ln,lp:pre.length?' '+and(pre):'',base:s.n.replace(/ (tendons?|bursae?)$/,''),be:pl?'are':'is',sh:w=>pl?w.replace(/s$/,''):w,f:o.f,P,In:s.jn?P+s.jn:(s.sg||s.k==='nerve')&&loc.length?P+ln:'{n}',dx:s.dx?` (${s.dx})`:'',thumb:x.sub==='thumb',csa:q.csa,mm:q.mm,used,get M(){used.M=true;return q.M},q}}
+const dot=s=>{s=s.trim();return s&&!/[.!?。]$/.test(s)?s+'.':s};
+const byW=s=>[...findsOf(s)].sort((a,b)=>FIND[b].w-FIND[a].w);
+function abnormal(x,s,o,e){ // 一個異常結構的所有句子
+ const T=[];let used=false;for(const fid of byW(s)){if(!o.f||!o.f[fid])continue;const c=ctx(x,s,o,fid,e);T.push(FIND[fid].t(o.f[fid],c));used=used||c.used.M}
+ const q=measure(s,o);if(q.M&&!used)T.push(`Measurement of the ${s.n}: ${q.M.replace(/^, (with an? |measuring )?/,'')}.`);
+ if((o.note||'').trim())T.push(dot(cap(o.note.trim())));return T.join(' ')}
+function normal(s,o){const q=measure(s,o).M;if(s.norm)return s.norm.replace(/\.$/,q+'.');if(s.k==='cyst')return `No ${s.cy} is identified.`;return KIND[s.k].n(s.n,s.pl?'are':'is').replace(/\.$/,q+'.')}
+function prose(x,e){const L=[];
+ for(const [en,,ss] of x.R.g){const T=[],N={};
+  for(const s of ss){const o=e.s[s.id];if(o&&given(o))T.push(abnormal(x,s,o,e))}
+  const solo=[];for(const s of ss){const o=e.s[s.id];if(!o||o.v!=='n')continue;const nt=(o.note||'').trim();
+   if(s.norm||s.k==='cyst'||measure(s,o).M||nt)solo.push(normal(s,o)+(nt?' '+dot(cap(nt)):''));else (N[s.k]=N[s.k]||[]).push(s)}
+  for(const k in N)T.push(KIND[k].n(joinN(N[k].map(s=>s.n),/joint|bursa/.test(k)?'or':'and'),N[k].length>1||N[k][0].pl?'are':'is'));
+  T.push(...solo);if(T.length)L.push(`${en}: ${T.join(' ')}`)}
+ return L}
+function items(x,e){const L=[];
+ for(const s of x.R.all){const o=e.s[s.id];if(!o)continue;const t=given(o)?abnormal(x,s,o,e):o.v==='n'?(s.norm?normal(s,o):KIND[s.k].s.replace(/\.$/,measure(s,o).M+'.')+((o.note||'').trim()?' '+dot(cap(o.note.trim())):'')):'';if(t)L.push(`- ${cap(s.n)}: ${t}`)}
+ return L}
+const missing=(x,e)=>x.R.req.filter(s=>{const o=e.s[s.id];return !(o&&(o.v==='n'||given(o)))});
+function scope(x,e,cfg){const want=(e.int||cfg.int||'C')==='C'&&x.R.req.length>0,miss=missing(x,e);return {want,miss,full:x.R.req.length>0&&!miss.length,done:x.R.req.length-miss.length,total:x.R.req.length}}
+function impression(x,e,sc,multi){const I=[],pl=place(x,e);
+ for(const s of x.R.all){const o=e.s[s.id];if(!o||!given(o))continue;let any=false;
+  for(const fid of findsOf(s)){if(!o.f||!o.f[fid])continue;any=true;const t=FIND[fid].i(o.f[fid],ctx(x,s,o,fid,e));if(t){const h=I.find(i=>i.t===t);if(h)h.n.push(s.n);else I.push({w:FIND[fid].w,t,n:[s.n]})}}
+  if(!any)I.push({w:30,t:o.note.trim().replace(/[.。]$/,''),n:[]})}
+ const P=ctxP(x,e);I.sort((a,b)=>b.w-a.w);
+ const out=I.map(i=>dot(cap(i.t.replace('{n}',P+joinN(i.n.length?i.n:[''])).replace(/(joint|nerve)s effusion/,'$1 effusion')))),big=I.some(i=>i.w>=20);
+ if(!big)out.unshift(sc.full?`Unremarkable ultrasound examination of the ${pl}.`:`No sonographic abnormality of the evaluated structures of the ${pl}.`);
+ const neg=[];for(const [ids,bad,t] of x.R.neg)if(ids.every(id=>e.s[id]&&(e.s[id].v==='n'||given(e.s[id])))&&!ids.some(id=>e.s[id].v==='a'&&bad.some(b=>(e.s[id].f||{})[b])))neg.push(t);
+ if(neg.length){if(!big)out[0]+=' '+neg.join(' ');else out.push((multi?cap(pl)+': ':'')+neg.join(' '))}
+ return out}
+const ctxP=(x,e)=>[SIDEW[x.side]==='midline'?'':SIDEW[x.side],x.sub,x.R.site&&(e.site||'').trim()].filter(Boolean).map(t=>t+' ').join('');
+const exams=st=>{const o='RLM';return Object.keys(st.ex).filter(k=>touched(st.ex[k])).map(parse).sort((a,b)=>REGIONS.indexOf(a.R)-REGIONS.indexOf(b.R)||(a.R.sub||[]).findIndex(s=>s[0]===a.sub)-(b.R.sub||[]).findIndex(s=>s[0]===b.sub)||o.indexOf(a.side)-o.indexOf(b.side))};
+const DYNF=['sub','lax','prup'];
+function usesOf(st){let d=false,y=false;for(const x of exams(st))for(const s of x.R.all){const o=st.ex[x.k].s[s.id];if(!o||!o.v)continue;if(s.k==='dyn')y=true;if(o.v==='a')for(const f in o.f||{}){const v=o.f[f];if(v.dop)d=true;if(DYNF.includes(f)||v.trg||v.mul)y=true}}return {d,y}}
+const TODAY=()=>{const d=new Date();return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`};
+function technique(st,cfg){const u=usesOf(st),t=st.tech||{},pr=(cfg.probe||[]),L=[];
+ L.push(`Real-time grayscale ultrasound was performed${pr.length?` with ${and(pr.map(an))} transducer${pr.length>1?'s':''}`:''}${cfg.mhz?` (${cfg.mhz} MHz)`:''}${cfg.planes?', with structures imaged in long and short axis':''}.`);
+ if(t.dop||u.d)L.push(`${t.dop?cap(t.dop):'Doppler'}${t.dop?' Doppler':''} imaging was used to assess vascularity.`);
+ if(t.dyn||u.y)L.push('Dynamic maneuvers were performed.');if(t.con)L.push('The contralateral side was imaged for comparison.');return L.join(' ')}
+const guidance=cfg=>{const p=cfg.probe||[];return `Ultrasound guidance was performed${p.length?` with ${and(p.map(an))} transducer${p.length>1?'s':''}`:''}${cfg.mhz?` (${cfg.mhz} MHz)`:''}.`};
+function build(st,cfg){
+ const X=exams(st),H=[],F=[],I=[],A=[],pt=st.pt||{};
+ const Q=typeof procOut==='function'?procOut(st,cfg):{n:0,titles:[],F:[],P:'',I:[],home:[],A:[],sides:[]},pc=st.pc||{};
+ if(!X.length&&!Q.n)return {H:'',F:'',P:'',I:'',R:'',A:[],recs:[]};
+ const sc=new Map(X.map(x=>[x.k,scope(x,st.ex[x.k],cfg)]));
+ H.push('Examination: '+[...X.map(x=>{const c=sc.get(x.k);return `Ultrasound of the ${place(x,st.ex[x.k])}, ${c.full&&c.want?'complete':'limited'}`}),...Q.titles].join('; '));
+ H.push('Date of examination: '+(pt.date||TODAY()));
+ if(pt.name||pt.no)H.push([pt.name&&'Patient: '+pt.name,pt.no&&'Chart number: '+pt.no].filter(Boolean).join('    '));
+ if(pt.ref)H.push('Ordering provider: '+pt.ref);
+ const ind=[...(st.ind||[]),(st.indT||'').trim()].filter(Boolean);if(ind.length)H.push('Indication: '+dot(cap(ind.join('; '))));
+ if(Q.n&&(pc.why||[]).length)H.push('Indication for ultrasound guidance: '+dot(cap(and(pc.why))));
+ if(st.cmp==='none')H.push('Comparison: None available.');else if(st.cmp==='prior')H.push('Comparison: '+dot((st.cmpT||'').trim()||'Prior study'));
+ if(cfg.tec!==false)H.push('Technique: '+(X.length?technique(st,cfg):guidance(cfg)));
+ if((st.lim||[]).length)H.push('Limitations: '+dot(cap(and(st.lim))));
+ for(const x of X){const e=st.ex[x.k],c=sc.get(x.k),L=(cfg.style==='list'?items:prose)(x,e),nm=place(x,e);
+  if(e.foc==='no')L.push('Focused evaluation at the site of maximal symptoms revealed no additional abnormality.');
+  if(e.foc==='yes')L.push(`Focused evaluation at the site of maximal symptoms corresponded to ${(e.focT||'').trim()?(e.focT.trim().replace(/[.。]$/,'')):'the abnormality described above'}.`);
+  if(c.want&&c.miss.length&&!(Q.n&&!e.int))L.push('Not evaluated: '+c.miss.map(s=>s.n).join('; ')+'.');
+  if(L.length)F.push((X.length>1?nm.toUpperCase()+'\n':'')+L.join('\n'));
+  I.push(...impression(x,e,c,X.length>1))}
+ if(Q.F.length)F.push(Q.F.join('\n'));I.push(...Q.I);A.push(...Q.A);
+ const recs=new Set();
+ for(const x of X){const e=st.ex[x.k],Z=({R:'右',L:'左'}[x.side]||'')+((x.sub&&(x.R.sub.find(s=>s[0]===x.sub)||[])[1])||x.R.zh);
+  if(!x.side)A.push(`「${x.R.zh}」還沒選左右側，報告上不會有側別`);
+  if(x.R.sub&&!x.sub)A.push('還沒選哪一指');if(x.R.site&&!(e.site||'').trim())A.push('還沒填病灶位置');
+  for(const s of x.R.all){const o=e.s[s.id];if(!o)continue;
+   if(o.v==='a'&&!given(o))A.push(`${Z}：${s.zh}標為異常，但還沒選異常內容，不會寫進報告`);
+   for(const f of s.m||[])if(f.hi&&o.v==='n'&&+((o.m||{})[f.k])>f.hi)A.push(`${Z}：${s.zh}${f.zh} ${o.m[f.k]} ${f.u} 超過參考值，但標為正常`);
+   if(o.v==='a')for(const f in o.f||{}){const v=o.f[f];if(FIND[f].rec)recs.add(FIND[f].rec);
+    if(f==='ptt'&&o.f.ftt)A.push(`${Z}：${s.zh}同時選了部分與全層撕裂`);
+    if(['ptt','ftt','mass','cyst','strn'].includes(f)&&!(f==='strn'&&v.gr==='1')&&!(v.sax&&v.lax))A.push(`${Z}：${s.zh}的${FIND[f].zh}建議量短軸與長軸兩個平面`);
+    if(['ptt','ftt'].includes(f)&&s.k==='cuff'&&!(e.s.cmus&&e.s.cmus.v))A.push(`${Z}：有旋轉肌撕裂，建議補看肌腹有無脂肪浸潤`);
+    if(['syn','teno'].includes(f)&&!v.dop)A.push(`${Z}：${s.zh}的${FIND[f].zh}還沒記錄 Doppler`)}}}
+ const tx=ind.join(' ')+' ',r=/右|\bright\b|\bRt\.?\b/i.test(tx),l=/左|\bleft\b|\bLt\.?\b/i.test(tx),sd=new Set([...X.map(x=>x.side),...Q.sides]);
+ if(r&&!l&&sd.has('L')&&!sd.has('R'))A.push('適應症寫右側，但檢查的是左側');if(l&&!r&&sd.has('R')&&!sd.has('L'))A.push('適應症寫左側，但檢查的是右側');
+ const rec=RECS.filter(q=>(st.rec||{})[q[0]]).map(q=>q[2]);rec.push(...Q.home);if((st.recT||'').trim())rec.push(dot(st.recT.trim()));
+ return {H:H.join('\n'),F:F.join('\n\n'),P:Q.P,I:I.length>1?I.map((t,i)=>`${i+1}. ${t}`).join('\n'):I.join(''),R:rec.join('\n'),A:[...new Set(A)],recs:[...recs]}}
+if(typeof module!=='undefined')module.exports={REGIONS,FIND,KIND,RECS,fieldsOf,findsOf,build,keyOf,newExam,joinN,an,scope,parse};
+
+// 介入（超音波導引注射、抽吸等）：項目資料 + 紀錄引擎。接在 config.js、report.js 後面。
+// 格式依 Jacobson 4e Box 9.1、9.2；進針路徑、器材與注意事項來自作者的注射筆記
+// （M=Malanga 2014、R=Resteghini 2017、J=Jacobson 4e）與脊椎超音波介入課程筆記。
+const AXIS={S:'in short axis',L:'in long axis',T:'in the transverse plane',G:'in the sagittal plane',C:'in the coronal plane',O:'in an oblique plane'};
+// 路徑：'中文說明|切面|i 平面內 o 平面外|進針方向'
+const Ap=s=>{const [z,v,p,d]=s.split('|');return {z,v,p,d:d||''}};
+const Lv=a=>a.map(s=>{const [en,z]=s.split('|');return [en,z||en]});
+const TG=(id,zh,en,ty,o={})=>({id,zh,en,ty,...o,ap:(o.ap||[]).map(Ap),cau:o.cau||[],lv:o.lv?Lv(o.lv):null});
+const TECH={inj:'注射',asp:'抽吸',fen:'肌腱切開／fenestration',lav:'鈣化沖洗抽吸',hyd:'水解剝離 hydrodissection',dis:'關節囊擴張',hvi:'高容量注射',blk:'神經阻斷',rel:'A1 pulley 鬆解',bx:'切片'};
+const TY={ // into：針到哪；tip：針尖確認；spr：藥液分布；k：可選術式；pre：術前所見
+ joint:{g:'關節',w:'joint',into:n=>`into the ${n}`,tip:'within the joint',spr:'Injectate flowed freely into the joint, without focal collection at the needle tip.',k:['inj','asp'],pre:['no joint effusion|無積液','a small joint effusion|少量積液','a moderate joint effusion|中量積液','a large joint effusion|大量積液','synovial hypertrophy|滑膜增生']},
+ bursa:{g:'滑囊',w:'bursa',into:n=>`into the ${n}`,tip:'within the bursa',spr:'Injectate was seen distending the bursa.',k:['inj','asp'],pre:['no bursal distension|滑囊未撐大','bursal distension|滑囊撐大','bursal wall thickening|滑囊壁增厚']},
+ sheath:{g:'腱鞘',w:'tendon',into:n=>`into the ${n}`,tip:'within the tendon sheath',spr:'Injectate spread within the sheath around the tendon, without intratendinous injection.',k:['inj'],pre:['no tendon sheath fluid|腱鞘無積液','tendon sheath fluid|腱鞘積液','tenosynovitis|腱鞘炎','no tendon tear|肌腱無撕裂']},
+ tendon:{g:'肌腱與韌帶',w:'tendon',into:n=>`to the ${n}`,tip:'at the target',spr:'',k:['inj','fen'],pre:['tendinosis|肌腱病變','a partial-thickness tear|部分撕裂','no tendon tear|無撕裂','calcification|鈣化']},
+ lig:{g:'肌腱與韌帶',w:'ligament',into:n=>`to the ${n}`,tip:'at the target',spr:'',k:['inj','fen'],pre:['ligament thickening|韌帶增厚','a partial ligament tear|部分撕裂']},
+ nerve:{g:'神經',w:'nerve',into:n=>`to the ${n}`,tip:'adjacent to the nerve',spr:'Injectate spread around the nerve, without intraneural injection.',k:['inj','hyd','blk'],pre:['an enlarged hypoechoic nerve|神經腫大','a normal-appearing nerve|神經外觀正常','a compressing lesion|有壓迫病灶']},
+ cyst:{g:'囊腫與其他',w:'cyst',into:n=>`into the ${n}`,tip:'within the lesion',spr:'Injectate was seen within the lesion.',k:['asp','inj','fen'],pre:['a unilocular cyst|單房','a multilocular cyst|多房','no internal vascularity|內部無血流']},
+ calc:{g:'肌腱與韌帶',w:'tendon',into:n=>`into the calcific deposit in the ${n}`,tip:'within the calcific deposit',spr:'Injectate was seen distending the subacromial-subdeltoid bursa.',k:['lav','fen','inj'],pre:['calcification with acoustic shadowing|鈣化有聲影','calcification without acoustic shadowing|鈣化無聲影']},
+ muscle:{g:'囊腫與其他',w:'muscle',into:n=>`into the ${n}`,tip:'within the target muscle',spr:'Injectate was seen within the target muscle.',k:['inj'],pre:[]},
+ plane:{g:'神經',w:'plane',into:n=>`to the ${n}`,tip:'in the target fascial plane',spr:'Injectate was seen separating the fascial plane.',k:['blk'],pre:[]},
+ epi:{g:'神經',w:'space',into:n=>`through the sacrococcygeal ligament into the ${n}`,tip:'within the sacral canal',spr:'Cephalad flow of the injectate was seen on Doppler imaging.',k:['inj'],pre:[]},
+ soft:{g:'囊腫與其他',w:'tissue',into:n=>`into the ${n}`,tip:'at the target',spr:'Injectate was seen spreading at the target.',k:['inj'],pre:[]},
+ mass:{g:'囊腫與其他',w:'mass',into:n=>`into the ${n}`,tip:'within the mass',spr:'',k:['bx'],pre:['no internal vascularity|內部無血流','internal vascularity|內部有血流']},
+};
+const DEPTH=Lv(['superficial to the|腱周淺層','deep to the|腱深面','within the abnormal portion of the|腱內病灶']);
+const DIG5=['first|第 1','second|第 2','third|第 3','fourth|第 4','fifth|第 5'];
+const NB='阻斷約局麻 2 mL；hydrodissection 5–10 mL（M）';
+const PREG=[
+{id:'shoulder',zh:'肩',t:[
+ TG('ghj','盂肱關節','glenohumeral joint','joint',{k:['inj','dis','asp'],ap:['後側，後外→前內（M、R）|in long axis to the infraspinatus tendon|i|posterolateral to anteromedial','後側，外→內（J）|in long axis to the infraspinatus tendon|i|lateral to medial'],ref:'M：22–25G、2–3.5 吋，局麻 4–9 mL＋類固醇 1 mL。R：methylprednisolone 40 mg＋1% lidocaine 10 mL，冰凍肩可再加生理食鹽水至多 40 mL',cau:['不要經二頭肌腱鞘打關節，兩者不一定相通（J p.445）']}),
+ TG('sasd','肩峰下滑囊','subacromial-subdeltoid bursa','bursa',{ap:['冠狀斜切，外→內（M）|in an oblique coronal plane|i|lateral to medial','矢狀切，後→前（J）|G|i|posterior to anterior','橫切，後外→前內（R）|T|i|posterolateral to anteromedial'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL。R：methylprednisolone 20 mg＋1% lidocaine 5 mL 以內，慢性 10 mL 以內'}),
+ TG('acj','肩鎖關節','acromioclavicular joint','joint',{ap:['矢狀斜切，前→後（M）|in an oblique sagittal plane|i|anterior to posterior','冠狀切，外→內（J）|C|i|lateral to medial'],ref:'M：25G、1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL。R：methylprednisolone 20 mg＋1% lidocaine 1 mL 以內'}),
+ TG('lhb','二頭長頭腱鞘','biceps brachii long head tendon sheath','sheath',{ap:['短軸，外→內（三書一致）|S|i|lateral to medial'],ref:'M：23–25G、1.5–2 吋，局麻 0.5–1 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 5 mL 以內',cau:['推藥有阻力時針尖可能在肌腱內，稍微退針（M p.42、R p.30）','5 mL 以上會流進盂肱關節（J p.464）']}),
+ TG('calc','旋轉肌鈣化','{lv} tendon','calc',{lv:['supraspinatus|棘上肌','infraspinatus|棘下肌','subscapularis|肩胛下肌'],ap:['鈣化最長切面，單一穿刺，外→內|L|i|lateral to medial'],ref:'M：16–18G；J：20G trocar。最後在 SASD 滑囊打類固醇＋局麻（M p.422–423、J p.466–468）',cau:['滑囊內絕對不要打入空氣，會遮住鈣化']}),
+ TG('rct','旋轉肌腱','{lv} tendon','tendon',{lv:['supraspinatus|棘上肌','infraspinatus|棘下肌','subscapularis|肩胛下肌'],ap:['長軸，外→內|L|i|lateral to medial']}),
+ TG('subc','喙突下滑囊','subcoracoid bursa','bursa',{ap:['肩胛下肌長軸，外→內（M）|in long axis to the subscapularis tendon|i|lateral to medial'],ref:'M：25G、1.5–2 吋，局麻 1 mL＋類固醇 1 mL'}),
+ TG('scj','胸鎖關節','sternoclavicular joint','joint',{ap:['矢狀斜切，前→後（M）|in an oblique sagittal plane|i|anterior to posterior','外→內（J）|T|i|lateral to medial'],ref:'M：25G、1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL',cau:['關節正後方是鎖骨下血管、氣管與食道，針不可越過關節（M p.33–35）']}),
+ TG('ssn','肩胛上神經','suprascapular nerve','nerve',{ap:['平行肩胛棘，內→外（M、J）|in a plane parallel to the scapular spine|i|medial to lateral'],ref:'M：22G、2.5–3.5 吋，局麻 4 mL＋類固醇 1 mL。R：總量 5 mL 以內'})]},
+{id:'elbow',zh:'肘',t:[
+ TG('elbj','肘關節','elbow joint','joint',{ap:['後側 olecranon recess，外→內（J）|T|i|lateral to medial','外側，後→前 walk-down（M）|in short axis to the radiocapitellar joint|o|posterior to anterior','後外側長軸，遠→近（R）|in long axis to the radiocapitellar joint|i|distal to proximal'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL。R：methylprednisolone 20–40 mg＋1% lidocaine 5 mL 以內'}),
+ TG('cet','總伸肌腱（網球肘）','common extensor tendon','tendon',{ap:['長軸，遠→近（M、R）|L|i|distal to proximal'],ref:'注射 M：22–25G、1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL。切開 M：18–20G',cau:['深度兩書不同：M 留在肌腱淺層，R 打在肌腱深層貼骨處（M p.59、R p.46）']}),
+ TG('cft','總屈肌腱（高爾夫球肘）','common flexor tendon','tendon',{ap:['長軸，遠→近（M、R）|L|i|distal to proximal'],ref:'注射 M：22–25G、1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL。切開 M：18–20G',cau:['注意後緣的尺神經；太深會打到 UCL']}),
+ TG('olb','鷹嘴滑囊','olecranon bursa','bursa',{inf:1,ap:['長軸，近→遠（M 圖示）|L|i|proximal to distal','長軸，遠→近（R）|L|i|distal to proximal'],ref:'M：抽吸 18G、1.5 吋；抽完可考慮局麻 0.5–1 mL＋類固醇 0.5–1 mL',cau:['一定先抽；有任何感染可能就不打類固醇，送 Gram stain 與培養（M p.90–91、R p.49–50）']}),
+ TG('dbt','遠端二頭肌腱','distal biceps brachii tendon','tendon',{ap:['後側入路，前臂極度旋前，橈→尺（M）|S|i|radial to ulnar'],ref:'M：25G、2 吋，局麻 2 mL＋類固醇 0.5–1 mL。切開 18–20G',cau:['前側有血管神經，後側入路較安全；不要打進肌腱（M p.73）']}),
+ TG('brb','Bicipitoradial 滑囊','bicipitoradial bursa','bursa',{ap:['後側入路，前臂極度旋前，橈→尺（M）|T|i|radial to ulnar'],ref:'M：抽吸 18G、2 吋；注射 25G、2 吋'}),
+ TG('tri','遠端三頭肌腱','distal triceps brachii tendon','tendon',{ap:['短軸，腱周（M）|S|i|','長軸，近→遠，切開（M）|L|i|proximal to distal'],ref:'M：22–25G、1.5–2 吋，局麻 1 mL＋類固醇 1 mL',cau:['先找橈神經；類固醇絕不打進肌腱；撕裂不是注射適應症（M p.82–85）']}),
+ TG('ucl','尺側副韌帶','ulnar collateral ligament','lig',{nost:1,ap:['長軸，遠→近（M）|L|i|distal to proximal'],ref:'M：20–22G、1.5 吋，不用類固醇（M p.86–88）',cau:['先找尺神經']}),
+ TG('uln','尺神經','ulnar nerve at the elbow','nerve',{ap:['短軸，內→外|S|i|medial to lateral','短軸，外→內|S|i|lateral to medial'],ref:'M：25G、1.5 吋。'+NB}),
+ TG('dbrn','橈神經深支','deep branch of the {s}radial nerve','nerve',{ap:['先短軸 OOP 再轉長軸，遠→近（M）|S|o|distal to proximal'],ref:'M：22–25G、2–3.5 吋，hydrodissection 可到 15 mL'}),
+ TG('mpt','正中神經（旋前圓肌）','median nerve at the pronator teres','nerve',{ap:['長軸，遠→近，水解剝離（M）|L|i|distal to proximal','短軸，外→內，阻斷（M）|S|i|lateral to medial'],ref:'M：25–27G、1.5–2 吋。'+NB,cau:['用彩色 Doppler 確認不在血管內']})]},
+{id:'wrist',zh:'腕',t:[
+ TG('ctr','腕隧道（正中神經）','median nerve at the carpal tunnel','nerve',{ap:['短軸，尺→橈（M、J）|S|i|ulnar to radial'],ref:'M：22–25G、1–1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL。R：只打 methylprednisolone 20 mg，不加局麻（R p.76）',cau:['全程看到針尖，不要刺進神經']}),
+ TG('dq','第一背腔（媽媽手）','first extensor compartment tendon sheath','sheath',{sup:1,ap:['短軸，尺→橈，針在 EPB 深面（J）|S|i|ulnar to radial','短軸，外→內（M）|S|i|radial to ulnar','長軸，遠→近（R）|L|i|distal to proximal'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 0.5 mL。R：methylprednisolone 10 mg＋1% lidocaine 2 mL',cau:['EPB 常有分隔，兩個子腔都要打到；避開橈動脈（M p.133）','拔針前沖針可減少皮膚萎縮與脫色（J p.464、466）']}),
+ TG('rcj','橈腕關節','radiocarpal joint','joint',{ap:['背側長軸，遠→近（M、R）|G|i|distal to proximal','背側橫切，橈→尺（J）|T|i|radial to ulnar','背側橫切，尺→橈（J）|T|i|ulnar to radial'],ref:'M：25–27G、1–1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL',cau:['避開 scapholunate ligament（M p.109）']}),
+ TG('cmc','拇指腕掌關節','first carpometacarpal joint','joint',{ap:['長軸 stand-off，平面內（M）|L|i|','近→遠（R）|L|i|proximal to distal','平面外（J）|L|o|'],ref:'M：25G、1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL。R：methylprednisolone 10 mg＋1% lidocaine 1 mL',cau:['避開橈動脈與橈神經淺支']}),
+ TG('gcy','腱鞘囊腫','{lv} ganglion cyst','cyst',{lv:['dorsal wrist|背側','volar wrist|掌側'],ap:['平面內|S|i|'],ref:'M：抽吸 18–22G，抽完局麻 0.5 mL＋類固醇 0.5 mL。R：黏稠時常需 16G。J 質疑囊腫打類固醇的意義（p.472）',cau:['先用 Doppler 排除血管；處理與關節囊的連接處可降低復發（J p.472）']}),
+ TG('druj','遠端橈尺關節','distal radioulnar joint','joint',{ap:['背側短軸，尺→橈（M）|T|i|ulnar to radial'],ref:'M：25–27G、1–1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL',cau:['太遠端會打進 TFCC']}),
+ TG('ext','第 2–6 背腔','{lv} extensor compartment tendon sheath','sheath',{sup:1,lv:['second|第 2（ECRL、ECRB）','third|第 3（EPL）','fourth|第 4（EDC、EIP）','fifth|第 5（EDM）','sixth|第 6（ECU）'],ap:['短軸，平面內（M、J）|S|i|'],ref:'M：23–30G、1–1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL',cau:['第 3 腔 EPL 打類固醇後有斷裂報告（M p.142–143）']}),
+ TG('ints','交叉症候群','{lv} of the {s}wrist','soft',{lv:['intersection of the first and second extensor compartments|近端（第 1、2 腔）','intersection of the second and third extensor compartments|遠端（第 2、3 腔）'],ap:['短軸，平面外（M）|S|o|'],ref:'近端 M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL。遠端 M：22–30G，局麻 0.5–1 mL＋類固醇 0.5–1 mL'}),
+ TG('fcr','FCR 腱鞘','flexor carpi radialis tendon sheath','sheath',{ap:['長軸，近→遠（M）|L|i|proximal to distal'],ref:'M：25G、1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL',cau:['用 Doppler 避開橈動脈']}),
+ TG('fds','屈指共同腱鞘','common flexor tendon sheath at the wrist','sheath',{ap:['短軸，尺→橈（M）|S|i|ulnar to radial'],ref:'M：25–27G，局麻 0.5–1 mL＋類固醇 0.25–0.5 mL',cau:['避開尺動脈與正中神經']}),
+ TG('stt','STT 關節','scaphotrapeziotrapezoidal joint','joint',{ap:['掌側沿拇指掌骨，平面外，橈→尺（M）|in long axis to the first metacarpal from the volar side|o|radial to ulnar'],ref:'M：25G、1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL'}),
+ TG('slj','舟月關節','scapholunate joint','joint',{ap:['短軸，平面外，遠→近（M）|T|o|distal to proximal'],ref:'M：25G、1.5 吋，局麻 0.5–1 mL＋類固醇 0.5–1 mL'}),
+ TG('srn','橈神經淺支','superficial branch of the {s}radial nerve','nerve',{ap:['短軸，平面外，遠→近（M）|S|o|distal to proximal'],ref:'M：25G、1.5 吋。'+NB,cau:['探頭輕壓，否則神經會看不見']})]},
+{id:'finger',zh:'手指',sub:1,t:[
+ TG('a1','A1 pulley（板機指）','flexor tendon sheath at the A1 pulley','sheath',{k:['inj','rel'],ap:['長軸，遠→近（J）|L|i|distal to proximal','長軸，近→遠（R）|L|i|proximal to distal'],ref:'M：25–30G、1–1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL。R：methylprednisolone 10 mg＋1% lidocaine 0.5 mL',cau:['先掃短軸，找出兩側指神經與血管並避開（M p.160）']}),
+ TG('mcp','掌指關節','metacarpophalangeal joint','joint',{ap:['背側沿指骨，平面外（M）|G|o|','背側矢狀旁，平面內（J）|G|i|'],ref:'M：25–30G、0.5–1 吋，局麻 0.5–1 mL＋類固醇 0.5 mL'}),
+ TG('ip','指間關節','{lv} joint','joint',{lv:['proximal interphalangeal|PIP','distal interphalangeal|DIP','interphalangeal|拇指 IP'],ap:['背側沿指骨，平面外（M）|G|o|','背側矢狀旁，平面內（J）|G|i|'],ref:'M：25–30G、0.5–1 吋，局麻 0.5–1 mL＋類固醇 0.5 mL',cau:['避開背側伸肌腱與兩側神經血管（J p.450）']}),
+ TG('fgc','手指囊腫','ganglion cyst','cyst',{ap:['平面內|S|i|']})]},
+{id:'hip',zh:'髖',t:[
+ TG('hipj','髖關節','hip joint','joint',{ap:['沿股骨頸長軸，下外→上內（M、R、J）|in long axis to the femoral neck|i|inferolateral to superomedial'],ref:'M：22–25G、3.5 吋，局麻 3–4 mL＋類固醇 1–2 mL。R：methylprednisolone 40 mg＋1% lidocaine 5 mL',cau:['目標是股骨頸上方的前 recess，不要打在股骨頭上（J p.450）；先找旋股外側動脈']}),
+ TG('gtb','大轉子滑囊','greater trochanteric bursa','bursa',{ap:['橫切，後→前（J）|T|i|posterior to anterior','冠狀切，上→下（R）|C|i|superior to inferior'],ref:'M：22–25G、2–3.5 吋，局麻 1–2 mL＋類固醇 0.5–1 mL。R：methylprednisolone 20 mg＋1% lidocaine 4 mL',cau:['多數是臀中、小肌腱病變；類固醇不要打進臀肌腱（M p.217）']}),
+ TG('glt','臀中／小肌腱','{lv} tendon','tendon',{lv:['gluteus medius|臀中肌','gluteus minimus|臀小肌'],ap:['長軸，下→上（M）|L|i|inferior to superior'],ref:'切開：20G、3.5 吋，15–30 次（M、J）'}),
+ TG('ilio','髂腰肌滑囊','iliopsoas bursa','bursa',{ap:['平行腹股溝韌帶，股骨頭上方，外→內（M、J）|in a plane parallel to the inguinal ligament|i|lateral to medial','長軸，下外→上內（R）|L|i|inferolateral to superomedial'],ref:'M：20–22G、3.5 吋，局麻 3 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL'}),
+ TG('isch','坐骨滑囊','ischial bursa','bursa',{ap:['長軸，遠→近（M）|L|i|distal to proximal'],ref:'M：22G、3 吋，局麻 2–5 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL',cau:['坐骨神經就在肌腱外側，先找出來（M p.207、211）']}),
+ TG('ham','近端腿後肌腱','proximal hamstring tendon','tendon',{ap:['長軸，遠→近（M）|L|i|distal to proximal','短軸，外→內（J）|S|i|lateral to medial'],ref:'M：22G、3 吋；肌腱內只用自體血、PRP 或 dextrose（M p.210–211）',cau:['坐骨神經就在肌腱外側，先找出來（M p.207、211）']}),
+ TG('sij','薦髂關節','sacroiliac joint','joint',{ap:['軸切尾端，內→外（M、J）|T|i|medial to lateral'],ref:'M：23–25G、3.5 吋，局麻 1 mL＋類固醇 1 mL',cau:['不要把 S1、S2 薦孔誤認為關節']}),
+ TG('pir','梨狀肌','piriformis muscle','muscle',{ap:['長軸，內→外|L|i|medial to lateral','長軸，外→內|L|i|lateral to medial'],ref:'M：22G、3.5 吋，總量 3–4 mL',cau:['先找坐骨神經的位置']}),
+ TG('obi','閉孔內肌','obturator internus muscle','muscle',{ap:['長軸，平面內|L|i|'],ref:'M：22G、3.5 吋，總量 3–4 mL'}),
+ TG('add','內收長肌腱','proximal adductor longus tendon','tendon',{ap:['長軸，遠→近（M）|L|i|distal to proximal'],ref:'M：22–25G、1.5–2 吋，局麻 1 mL＋類固醇 1 mL；切開 18–20G'}),
+ TG('pub','恥骨聯合','pubic symphysis','joint',{mid:1,ap:['橫切，平面外，前上→後下（M）|T|o|anterosuperior to posteroinferior','橫切，外→內（J）|T|i|lateral to medial'],ref:'M：22G、1.5 吋，局麻 1 mL＋類固醇 0.5–1 mL',cau:['關節後方是膀胱，不要穿過去']}),
+ TG('plc','盂唇旁囊腫','paralabral cyst of the {s}hip','cyst',{ap:['平面內|O|i|'],ref:'M：抽吸 18–22G、2.5–3.5 吋'}),
+ TG('lfcn','股外側皮神經','lateral femoral cutaneous nerve','nerve',{ap:['短軸，外→內（M）|S|i|lateral to medial'],ref:'M：25G、1.5–2 吋。'+NB}),
+ TG('fem','股神經','femoral nerve','nerve',{ap:['短軸，外→內（M）|S|i|lateral to medial'],ref:'M：22G、1.5–3 吋。'+NB}),
+ TG('obt','閉孔神經','obturator nerve','nerve',{ap:['短軸，外→內（M）|S|i|lateral to medial'],ref:'M：22G、3.5 吋。'+NB}),
+ TG('sci','坐骨神經（臀下）','sciatic nerve at the infragluteal region','nerve',{ap:['短軸，外→內（M）|S|i|lateral to medial'],ref:'M：22–25G、2–3 吋，局麻 2 mL，可加類固醇 1 mL'})]},
+{id:'knee',zh:'膝',t:[
+ TG('kj','膝關節','knee joint','joint',{ap:['髕上外側，外→內（三書一致）|T|i|lateral to medial','髕下內側，無積液時（M）|T|i|medial to lateral'],ref:'M：小積液 22G、大積液 18–21G；局麻 2–3 mL＋類固醇 1–2 mL，或 HA 2–6 mL。R：methylprednisolone 40 mg＋1% lidocaine 5 mL'}),
+ TG('bak',"Baker's cyst",'popliteal (Baker) cyst','cyst',{ap:['長軸，遠→近（三書）|L|i|distal to proximal'],ref:'M：18–21G，局麻 1–2 mL＋類固醇 1 mL',cau:['膝關節有積液時先抽關節，否則囊腫立刻回積（J p.461）']}),
+ TG('pes','鵝足滑囊','pes anserine bursa','bursa',{ap:['冠狀切，下→上（M）|C|i|inferior to superior'],ref:'M：25G、1.5 吋，1% lidocaine 1–2 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL'}),
+ TG('pt','髕腱','patellar tendon','tendon',{k:['inj','fen','hvi'],ap:['長軸，遠→近（M）|L|i|distal to proximal','短軸，內→外，高容量（R）|S|i|medial to lateral'],ref:'切開 M：18–22G。高容量 R：腱與 Hoffa 脂肪墊之間，生理食鹽水至多 40 mL',cau:['病變多在近端後側（M p.272）；類固醇不打進肌腱']}),
+ TG('gen','膝神經','{lv}','nerve',{lv:['superomedial genicular nerve|上內','superolateral genicular nerve|上外','inferomedial genicular nerve|下內','superomedial, superolateral, and inferomedial genicular nerves|三條都打'],ap:['冠狀切，平面內|C|i|'],ref:'在骨幹骺交界凹陷處找伴行動脈（J p.475）；三條都可打'}),
+ TG('ppb','髕前滑囊','prepatellar bursa','bursa',{inf:1,sup:1,ap:['短軸，平面內（M）|T|i|'],ref:'M：抽吸 18G；局麻 0.5 mL＋類固醇 0.5 mL',cau:['外傷先排除骨折，並想到感染（M p.277–278）']}),
+ TG('ipb','髕下滑囊','{lv} infrapatellar bursa','bursa',{inf:1,lv:['deep|深層','superficial|淺層'],ap:['短軸，外→內（M）|T|i|lateral to medial'],ref:'M：25G，局麻 1 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL',cau:['推藥有阻力代表針在髕腱內，退針（M p.284）']}),
+ TG('qt','遠端股四頭肌腱','distal quadriceps tendon','tendon',{ap:['長軸，近→遠（M）|L|i|proximal to distal'],ref:'M：20G',cau:['不打類固醇']}),
+ TG('itb','髂脛束深面','soft tissues deep to the {s}distal iliotibial band','soft',{k:['inj','hvi'],ap:['長軸，平面外，後→前（M）|L|o|posterior to anterior','冠狀切，上→下（R）|C|i|superior to inferior'],ref:'M：25G，局麻 1 mL＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL，高容量至多 10 mL',cau:['避開共同腓神經與 LCL（M p.289）']}),
+ TG('pmc','半月板旁囊腫','{lv} parameniscal cyst','cyst',{lv:['medial|內側','lateral|外側'],ap:['平面內|O|i|'],ref:'M：抽吸 18–20G',cau:['背後的半月板撕裂沒處理容易復發']}),
+ TG('mcl','內側副韌帶','medial collateral ligament','lig',{ap:['長軸，下→上，韌帶深面（R）|L|i|inferior to superior'],ref:'R：25G、1 吋，methylprednisolone 20 mg＋1% lidocaine 2 mL',cau:['不要太深打進內側半月板（R p.116）']}),
+ TG('tcl','TCL 滑囊','tibial collateral ligament bursa','bursa',{ap:['斜冠狀切，前→後（M）|in an oblique coronal plane|i|anterior to posterior'],ref:'M：25G、1.5–2 吋'}),
+ TG('pop','膕肌腱鞘','popliteus tendon sheath','sheath',{ap:['短軸，平面內（M）|S|i|'],ref:'M：22–25G，局麻 1 mL＋類固醇 1 mL',cau:['針保持在共同腓神經頭側']}),
+ TG('bfd','遠端股二頭肌腱','distal biceps femoris tendon','tendon',{ap:['長軸，近→遠（M）|L|i|proximal to distal'],ref:'M：PRP 2–3 mL，或腱周類固醇',cau:['先找腓神經；局麻限約 2 mL，避免垂足（M p.298–299）']}),
+ TG('smd','遠端半膜肌腱','distal semimembranosus tendon','tendon',{ap:['短軸，內→外，腱周（M）|S|i|medial to lateral','長軸，近→遠，切開（M）|L|i|proximal to distal'],ref:'M：22–25G、1.5–2 吋，局麻 1 mL＋類固醇 1 mL'}),
+ TG('ptf','近端脛腓關節','proximal tibiofibular joint','joint',{ap:['橫斜切，平面外，下→上（M、R）|O|o|inferior to superior'],ref:'容量只有 1.5–2 mL（M p.267）',cau:['腓神經在後方，走前側']}),
+ TG('tibk','脛神經（膕窩）','tibial nerve at the popliteal fossa','nerve',{ap:['短軸，內→外（M）|S|i|medial to lateral'],ref:'M：22G、2 吋，局麻 5–10 mL',cau:['從外側進針會穿過共同腓神經']}),
+ TG('cpn','共同腓神經','common peroneal nerve','nerve',{ap:['短軸，平面內（M）|S|i|'],ref:'M：25G、2 吋，局麻 5–10 mL'}),
+ TG('sapk','隱神經（內收肌管）','saphenous nerve at the adductor canal','nerve',{ap:['短軸，後→前（M）|S|i|posterior to anterior'],ref:'M：25G、2–3 吋，局麻 2–3 mL＋類固醇 1 mL'})]},
+{id:'ankle',zh:'踝',t:[
+ TG('ankj','踝關節','tibiotalar joint','joint',{ap:['矢狀切，遠→近（M、R、J）|G|i|distal to proximal'],ref:'M：22G、1.5 吋，局麻 2–4 mL，可加類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL',cau:['先找足背動脈與深腓神經']}),
+ TG('pf','足底筋膜','plantar fascia','tendon',{w:'fascia',sup:1,ap:['短軸，內→外（M、R）|S|i|medial to lateral'],ref:'M：22G，局麻＋類固醇 1 mL。R：methylprednisolone 20 mg＋1% lidocaine 4 mL，淺面 1 mL、其餘打深面',cau:['病變在內側就不要從外側打；藥打在筋膜深面可減少脂肪墊萎縮（M p.395）']}),
+ TG('ach','阿基里斯腱','Achilles tendon','tendon',{k:['inj','fen','hvi'],ap:['腱周：短軸，外→內（M）|S|i|lateral to medial','中段腱內：短軸，內→外（M）|S|i|medial to lateral','止點：長軸，近→遠（M）|L|i|proximal to distal'],ref:'高容量 R：腱前緣，生理食鹽水至多 40 mL。切開 M：18–21G',cau:['類固醇不打進肌腱；腓腸神經在外側']}),
+ TG('rcb','跟骨後滑囊','retrocalcaneal bursa','bursa',{inf:1,ap:['短軸，外→內（M、R）|T|i|lateral to medial'],ref:'M：25G、1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL。R：methylprednisolone 20 mg＋1% lidocaine 1 mL',cau:['懷疑感染不打類固醇；避開阿基里斯腱與腓腸神經（M p.378–381）']}),
+ TG('rab','阿基里斯後滑囊','superficial retro-Achilles bursa','bursa',{inf:1,sup:1,ap:['短軸，外→內（M）|T|i|lateral to medial'],ref:'M：25G、1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL'}),
+ TG('per','腓骨肌腱鞘','peroneal tendon sheath','sheath',{ap:['短軸，後→前（M）|S|i|posterior to anterior','長軸，前下→後上（R）|L|i|anteroinferior to posterosuperior'],ref:'M：25G、1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL。R：methylprednisolone 20 mg＋1% lidocaine 2 mL'}),
+ TG('tp','脛後肌腱鞘','tibialis posterior tendon sheath','sheath',{ap:['短軸，前→後（M）|S|i|anterior to posterior','長軸，下→上（R）|L|i|inferior to superior'],ref:'M：25–27G、1.5 吋，局麻 2 mL＋類固醇 1 mL',cau:['多為退化，類固醇後有斷裂風險；R 建議注射後可穿靴子固定 2–4 週（R p.162）']}),
+ TG('ta','脛前肌腱鞘','tibialis anterior tendon sheath','sheath',{ap:['短軸，內→外（M）|S|i|medial to lateral'],ref:'M：25G、1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL',cau:['有撕裂是類固醇的相對禁忌（M p.362）']}),
+ TG('fhl','FHL 腱鞘','flexor hallucis longus tendon sheath','sheath',{ap:['短軸，阿基里斯腱外側進，外→內（M、R）|S|i|lateral to medial'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL',cau:['針走阿基里斯腱深面，避開腓腸神經（M p.389）']}),
+ TG('stj','距下關節','subtalar joint','joint',{ap:['後外側長軸（M）|in a parasagittal plane|i|','前外側，平面外（J）|O|o|'],ref:'M：22–25G、1.5 吋，局麻 3–5 mL，可加類固醇'}),
+ TG('sit','跗骨竇','sinus tarsi','soft',{ap:['斜切，平面外（M）|O|o|','矢斜切，前外→後內（R）|in an oblique sagittal plane|i|anterolateral to posteromedial'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL'}),
+ TG('mid','中足關節','{lv} joint','joint',{lv:['talonavicular|距舟','naviculocuneiform|舟楔','tarsometatarsal|跗蹠','calcaneocuboid|跟骰'],ap:['矢狀切，平面外（M）|G|o|','矢狀切，遠→近（R）|G|i|distal to proximal'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL',cau:['跗蹠關節由內往外，避開足背動脈']}),
+ TG('aitfl','前下脛腓韌帶','anterior inferior tibiofibular ligament','lig',{ap:['橫切，平面外，上→下（M）|T|o|superior to inferior'],ref:'M：25G、1.5 吋，局麻 1 mL，可接著打 PRP（M p.327）'}),
+ TG('tibn','脛神經（跗管）','tibial nerve at the tarsal tunnel','nerve',{ap:['短軸，後→前（M、J）|S|i|posterior to anterior'],ref:'M：22G、1.5–2 吋。'+NB,cau:['神經緊鄰脛後動脈，用 Doppler 確認']}),
+ TG('sur','腓腸神經','sural nerve','nerve',{ap:['短軸，平面內（M）|S|i|'],ref:'M：25G、1.5 吋，局麻 3–4 mL＋類固醇 1 mL',cau:['與小隱靜脈同行']}),
+ TG('sapa','隱神經（踝）','saphenous nerve at the ankle','nerve',{ap:['短軸，前→後（M）|S|i|anterior to posterior'],ref:'M：22G、1.5–2 吋。'+NB})]},
+{id:'foot',zh:'前足',t:[
+ TG('mor','Morton 神經瘤','Morton neuroma in the {s}{lv} intermetatarsal space','nerve',{w:'neuroma',lv:['second|第 2 趾間','third|第 3 趾間'],k:['inj'],ap:['背側長軸，遠→近（R、J）|L|i|distal to proximal','蹠側長軸，遠→近（M）|in long axis from the plantar side|i|distal to proximal'],ref:'M：25–27G、1.25–1.5 吋，局麻 0.5 mL＋類固醇 0.5 mL。R：methylprednisolone 20 mg＋1% lidocaine 1 mL'}),
+ TG('mtp','蹠趾關節','{lv} metatarsophalangeal joint','joint',{lv:DIG5,ap:['背側矢狀切，平面外，內→外（M）|G|o|medial to lateral','背側矢狀切，遠→近（R、J）|G|i|distal to proximal'],ref:'M：25G、1.5 吋，局麻 1 mL＋類固醇 1 mL。R（第 1）：methylprednisolone 10 mg＋1% lidocaine 1 mL',cau:['停在背側，避開趾神經（M p.352）']}),
+ TG('tip','趾間關節','interphalangeal joint of the {s}{lv} toe','joint',{lv:['great|大腳趾','second|第 2','third|第 3','fourth|第 4','fifth|第 5'],ap:['背側矢狀切，平面外（M）|G|o|'],ref:'M：25G、1 吋，局麻 1 mL＋類固醇 1 mL'}),
+ TG('ses','蹠骨籽骨關節','metatarsosesamoid joint','joint',{ap:['蹠側短軸，內→外（M）|T|i|medial to lateral'],ref:'M：27G、1.25 吋，局麻 0.5 mL＋類固醇 0.5 mL'})]},
+{id:'leg',zh:'大小腿',ind:['muscle spasticity|痙攣','myofascial pain|肌筋膜疼痛','thigh hematoma|大腿血腫','calf pain|小腿痛','thigh pain|大腿痛'],t:[
+ TG('mus','肌肉注射','{lv} muscle','muscle',{lvT:'肌肉英文名，例：soleus',lvm:1,lv:['medial gastrocnemius|腓腸肌內側頭','lateral gastrocnemius|腓腸肌外側頭','soleus|比目魚肌','tibialis posterior|脛後肌','rectus femoris|股直肌'],ap:['短軸，平面內|S|i|','短軸，平面外|S|o|']}),
+ TG('qh','股四頭肌血腫','quadriceps hematoma','cyst',{k:['asp'],ap:['長軸，遠→近（M）|L|i|distal to proximal'],ref:'M：22G（越慢性越粗）、2.5–6 吋；抽不出可用生理食鹽水沖洗（M p.234–235）'})]},
+{id:'mass',zh:'軟組織腫塊',site:1,t:[
+ TG('cys','囊腫或積液','{lv}','cyst',{lv:['cyst|囊腫','fluid collection|積液','hematoma|血腫'],ap:['平面內|L|i|'],cau:['先用 Doppler 排除血管']}),
+ TG('mbx','腫塊切片','soft tissue mass','mass',{ap:['平面內|L|i|'],cau:['疑似惡性時，在將來治療該腫瘤的醫院切片，針道先與外科討論（J p.476）']})]},
+{id:'spine',zh:'脊椎',en:'spine',ind:['low back pain|下背痛','neck pain|頸痛','lumbar radicular pain|腰椎神經根痛','cervical radicular pain|頸椎神經根痛','facet-mediated pain|小面關節痛','occipital neuralgia|枕神經痛','thoracic back pain|上背痛','postherpetic neuralgia|帶狀疱疹後神經痛'],t:[
+ TG('lfac','腰椎小面關節','{lv} facet joint','joint',{lvm:1,noeff:1,lv:['L1-L2','L2-L3','L3-L4','L4-L5','L5-S1'],ap:['橫切，外→內|T|i|lateral to medial']}),
+ TG('lmbb','腰椎內側支','{lv} medial branch','nerve',{lvm:1,noeff:1,lv:['L1','L2','L3','L4'],k:['blk'],ap:['橫切，外→內，再轉 90 度確認|T|i|lateral to medial'],cau:['針尖要在橫突頭側緣；L4-5 facet 由 L3 與 L4 內側支支配']}),
+ TG('l5dr','L5 背支','L5 dorsal ramus','nerve',{noeff:1,k:['blk','hyd'],ap:['橫切，平面內|T|i|'],cau:['在 S1 上關節突與 sacral ala 之間的溝槽，容易誤認成 S1']}),
+ TG('lnr','腰椎神經根','{lv} nerve root','nerve',{lvm:1,noeff:1,lv:['L2','L3','L4','L5','S1'],ap:['W 視窗，外→內|T|i|lateral to medial'],cau:['先回抽並用 power Doppler 監看，避免血管內與神經內注射']}),
+ TG('cau','尾骶硬膜外','caudal epidural space','epi',{mid:1,ap:['長軸，尾→頭|L|i|caudal to cephalad'],cau:['針一過薦尾韌帶就推藥，不要再往前；抗凝藥物依 ASRA 為中風險處置']}),
+ TG('sij','薦髂關節','sacroiliac joint','joint',{noeff:1,ap:['橫切，內→外|T|i|medial to lateral'],ref:'M：23–25G、3.5 吋',cau:['不要把 S1、S2 薦孔誤認為關節']}),
+ TG('mul','多裂肌','{lv} multifidus muscle','muscle',{lvm:1,lv:['L3','L4','L5'],ap:['短軸，外→內|S|i|lateral to medial'],cau:['避免誤穿 interlaminar space']}),
+ TG('esp','豎脊肌平面','{lv} erector spinae plane','plane',{lvT:'節段，例：T7',lv:['T5','T7','T10','L3'],ap:['旁矢狀切，頭→尾|in a parasagittal plane|i|cephalad to caudal','旁矢狀切，尾→頭|in a parasagittal plane|i|caudal to cephalad'],cau:['藥要在豎脊肌與橫突之間散開；大容量要算局麻總劑量']}),
+ TG('qlb','腰方肌平面','quadratus lumborum plane','plane',{ap:['側躺 shamrock view，後→前|T|i|posterior to anterior'],cau:['注意局麻總劑量、腎臟與下肢無力']}),
+ TG('cfac','頸椎小面關節','{lv} facet joint','joint',{np:1,lvm:1,noeff:1,lv:['C2-C3','C3-C4','C4-C5','C5-C6','C6-C7'],ap:['旁矢狀切，尾→頭|in a parasagittal plane|i|caudal to cephalad','側躺橫切，後→前|T|i|posterior to anterior']}),
+ TG('cmbb','頸椎內側支','{lv} medial branch','nerve',{np:1,lvm:1,noeff:1,lv:['C3','C4','C5','C6','C7'],k:['blk'],ap:['側躺橫切，後→前|T|i|posterior to anterior','側躺，平面外，前→後|T|o|anterior to posterior']}),
+ TG('csnr','頸椎神經根','{lv} nerve root','nerve',{np:1,lvm:1,noeff:1,lv:['C4','C5','C6','C7','C8'],ap:['側躺短軸，後→前|T|i|posterior to anterior'],cau:['進針前先用 Doppler 找椎動脈、ascending 與 deep cervical artery']}),
+ TG('gon','枕大神經','greater occipital nerve','nerve',{np:1,ap:['頭下斜肌長軸，平面內|in long axis to the obliquus capitis inferior muscle|i|'],cau:['避開枕動脈與椎動脈']}),
+ TG('sgb','頸交感鏈（星狀神經節）','stellate ganglion','nerve',{w:'ganglion',np:1,noeff:1,k:['blk','hyd'],ap:['橫切，外→內|T|i|lateral to medial']}),
+ TG('icn','肋間神經','{lv} intercostal nerve','nerve',{ptx:1,noeff:1,lvm:1,lvT:'節段，例：T6',lv:['T4','T5','T6','T7','T8'],k:['blk','inj'],ap:['旁矢狀切，平面內|in a parasagittal plane|i|'],cau:['術後用 M-mode 排除氣胸']}),
+ TG('ctj','肋橫突關節','{lv} costotransverse joint','joint',{ptx:1,noeff:1,lvT:'節段，例：T5',lv:['T4','T5','T6','T7','T8'],ap:['橫切，外→內|T|i|lateral to medial']}),
+ TG('tpv','胸椎旁間隙','{lv} thoracic paravertebral space','plane',{ptx:1,lvT:'節段，例：T5',lv:['T3','T4','T5','T6','T7'],ap:['旁矢狀斜切，尾→頭|in an oblique parasagittal plane|i|caudal to cephalad','橫切，外→內|T|i|lateral to medial'],cau:['要越過肋橫突關節才算到；術後排除氣胸']})]},
+];
+const PR=Object.fromEntries(PREG.map(r=>[r.id,r]));
+for(const r of PREG){const R=RG[r.id];if(R){r.en=R.en;r.subs=r.sub?R.sub:null;r.ind=r.ind||R.ind}r.by=Object.fromEntries(r.t.map(t=>[t.id,t]))}
+// ---------- 藥物：[id, 中文, 英文, 欄位]
+const DRUG=[
+ {id:'tri',zh:'Triamcinolone',en:'triamcinolone acetonide',c:'st',u:'mg'},{id:'mpa',zh:'Methylprednisolone',en:'methylprednisolone acetate',c:'st',u:'mg'},
+ {id:'bet',zh:'Betamethasone',en:'betamethasone',c:'st',u:'mg'},{id:'dex',zh:'Dexamethasone',en:'dexamethasone',c:'st',u:'mg',np:1},
+ {id:'lid',zh:'Lidocaine',en:'lidocaine',c:'la',pc:['0.5','1','2']},{id:'bup',zh:'Bupivacaine',en:'bupivacaine',c:'la',pc:['0.125','0.25','0.5']},{id:'rop',zh:'Ropivacaine',en:'ropivacaine',c:'la',pc:['0.2','0.5','0.75']},
+ {id:'d5',zh:'Dextrose',en:'dextrose',c:'dx',pc:['5','10','12.5','15','20','25']},{id:'ns',zh:'生理食鹽水',en:'normal saline',c:'ns'},
+ {id:'ha',zh:'玻尿酸',en:'hyaluronic acid',c:'ha',tx:'品名'},{id:'prp',zh:'PRP',en:'platelet-rich plasma',c:'prp',kind:[['leukocyte-poor','LP'],['leukocyte-rich','LR']]},{id:'wb',zh:'自體血',en:'autologous whole blood',c:'wb'},
+ {id:'btx',zh:'肉毒桿菌素',en:'botulinum toxin',c:'btx',u:'units',kind:[['onabotulinumtoxinA','onabotulinumtoxinA'],['abobotulinumtoxinA','abobotulinumtoxinA'],['incobotulinumtoxinA','incobotulinumtoxinA']]},
+];
+const DBY=Object.fromEntries(DRUG.map(d=>[d.id,d]));
+const NEEDLE={ga:['16','18','20','21','22','23','25','27','30'],len:['1','1.25','1.5','2','2.5','3.5']};
+const POSN=Lv(['supine|仰躺','prone|俯臥','in the lateral decubitus position|側躺','seated|坐姿']);
+const DIRS=Lv(['lateral to medial|外→內','medial to lateral|內→外','distal to proximal|遠→近','proximal to distal|近→遠','anterior to posterior|前→後','posterior to anterior|後→前','radial to ulnar|橈→尺','ulnar to radial|尺→橈','superior to inferior|上→下','inferior to superior|下→上']);
+const CONF=Lv(['tip|針尖到位','orth|轉 90 度再確認','neg|回抽無血','spr|藥液分布正確','dop|Doppler 確認針道避開血管','img|影像已存']);
+const ASPC=Lv(['clear yellow|清澈黃色','cloudy yellow|混濁黃色','serosanguineous|血水樣','bloody|血性','purulent|膿樣','gelatinous|膠狀','chalky white|白堊狀']);
+const SENT=Lv(['cell count|細胞計數','crystal analysis|結晶','Gram stain and culture|革蘭氏染色與培養','cytology|細胞學','biochemistry|生化']);
+const RISK=Lv(['bleeding|出血','infection|感染','soft tissue injury|軟組織傷害','nerve injury|神經傷害','post-injection pain flare|注射後疼痛加劇','transient hyperglycemia|血糖上升','skin depigmentation and fat atrophy|皮膚脫色與脂肪萎縮','tendon rupture|肌腱斷裂','pneumothorax|氣胸','allergic reaction|過敏']);
+const SKIN=Lv(['chlorhexidine-alcohol|Chlorhexidine 酒精','povidone-iodine|優碘','70% alcohol|酒精']);
+const STER=Lv(['a sterile transducer cover|無菌探頭套','sterile gel|無菌膠','sterile gloves|無菌手套','sterile drapes|無菌鋪單']);
+const WHY=Lv(['accurate needle placement at a small or deep target|目標小或深','avoidance of adjacent neurovascular structures|避開神經血管','avoidance of intratendinous injection|避免打進肌腱','previous unguided injection without benefit|先前盲打無效','body habitus limiting palpation|體型難以觸診']);
+const COMP=Lv(['vasovagal reaction|血管迷走反應','minor bleeding|少量出血','hematoma|血腫','increased pain|疼痛加劇','transient numbness or weakness|暫時麻木或無力']);
+const HOME=[['rest','休息 1–2 天','Avoid strenuous use of the treated area for 24 to 48 hours.'],['inf','感染警訊','Return promptly for fever, spreading redness, swelling, or worsening pain.'],['dm','糖尿病監測血糖','Monitor blood glucose for up to 2 weeks after corticosteroid injection.'],['nsaid','2 週不用 NSAID、不冰敷','Avoid NSAIDs and ice for 2 weeks.'],['numb','麻木期間注意安全','Avoid driving and weight-bearing on a numb limb until sensation and strength return.'],['reh','接續復健運動','Begin a guided exercise program after the procedure.'],['fup','回診評估效果','Follow up to assess the response to the procedure.']];
+// ---------- 引擎
+const pkey=(r,side,sub,id)=>`${keyOf(r,side,sub)}~${id}`;
+const pparse=k=>{const [r,side,sub,id]=k.split('~');return {k,r,side,sub,id,R:PR[r],T:PR[r].by[id]}};
+const newProc=T=>({k:(T.k||TY[T.ty].k).length===1?[...(T.k||TY[T.ty].k)]:[],lv:[],lvT:'',site:'',pos:'',vw:'',pl:'',dir:'',ga:'',len:'',la:{},cf:[],dr:{},drT:'',asp:{},fen:'',lav:{},dep:'',pre:[],preT:'',cores:'',note:''});
+const procs=st=>{const o='RLM';return Object.keys(st.px||{}).map(pparse).filter(x=>x.T).sort((a,b)=>PREG.indexOf(a.R)-PREG.indexOf(b.R)||(st.px[a.k].n||0)-(st.px[b.k].n||0)||o.indexOf(a.side)-o.indexOf(b.side))};
+const lvOf=(T,p)=>[...(p.lv||[]),...((p.lvT||'').trim()?[p.lvT.trim()]:[])];
+function pplace(x,p){const T=x.T,s=T.mid?'':[SIDEW[x.side],x.sub].filter(Boolean).map(t=>t+' ').join(''),L=lvOf(T,p);
+ let n=T.en;if(n.includes('{lv}')){n=n.replace('{lv}',and(L)).replace(/ {2,}/g,' ').trim();if(L.length>1)n=n.replace(/(branch)$/,'$1es').replace(/(joint|root|nerve|muscle)$/,'$1s')}
+ n=n.includes('{s}')?n.replace('{s}',s):s+n;
+ if(x.R.site&&(p.site||'').trim())n=(x.side&&x.side!=='M'?SIDEW[x.side]+' ':'')+p.site.trim()+' '+n.replace(/^(right|left|midline) /,'');
+ return n.replace(/ {2,}/g,' ').trim()}
+const amount=(d,v)=>{const ml=v.ml?`${v.ml} mL`:'';
+ if(d.c==='st')return d.en+(v.dose?` ${v.dose} mg`:'')+(ml?v.dose?` (${ml})`:` ${ml}`:'');
+ if(d.c==='btx')return (v.dose?`${v.dose} units of `:'')+(v.kind||d.en)+(ml?` (${ml})`:'');
+ const n=(v.pc?v.pc+'% ':'')+(v.kind?v.kind+' ':'')+d.en+((v.tx||'').trim()?` (${v.tx.trim()})`:'');return ml?`${ml} of ${n}`:n};
+const drugsOf=p=>DRUG.filter(d=>(p.dr||{})[d.id]);
+const CLS={st:'corticosteroid',ha:'hyaluronic acid',prp:'platelet-rich plasma',wb:'autologous blood',btx:'botulinum toxin'};
+const intra=p=>p.dep===DEPTH[2][0]||(!p.dep&&p.k.includes('fen'));
+function pname(x,p){const T=x.T,ty=T.ty,D=drugsOf(p),pl=pplace(x,p),c=[...new Set(D.map(d=>CLS[d.c]).filter(Boolean))],dx=D.some(d=>d.id==='d5'&&+p.dr.d5.pc>=10);
+ if(dx)c.push('hypertonic dextrose');if(!c.length&&D.length&&D.every(d=>d.c==='la'))c.push('local anesthetic');
+ const adj=ty==='nerve'?'perineural ':(ty==='tendon'||ty==='lig')&&T.w!=='fascia'&&!intra(p)&&c.includes('corticosteroid')?ty==='lig'?'periligamentous ':'peritendinous ':'',inj=`${adj}${c.length?and(c)+' ':''}injection`;
+ if(ty==='calc'){const a=[];if(p.k.includes('lav'))a.push('lavage and aspiration (barbotage)');if(p.k.includes('fen'))a.push('needle fenestration');const s=a.length?`${and(a)} of the calcific deposit in the ${pl}`:'';const b=p.k.includes('inj')?`${s||!x.side?'':SIDEW[x.side]+' '}subacromial-subdeltoid bursal ${c.length?and(c)+' ':''}injection`:'';return s?s+(b?`, with ${b}`:''):b||`procedure of the ${pl}`}
+ if(p.k.includes('rel')&&p.k.length===1)return `percutaneous A1 pulley release of the ${pl.replace(/ flexor tendon sheath.*/,'')}`;
+ const W={asp:'aspiration',fen:ty==='tendon'&&T.w!=='fascia'?'percutaneous needle tenotomy':'needle fenestration',hyd:'hydrodissection',dis:'hydrodilatation',hvi:'high-volume injection',blk:'block',rel:'percutaneous A1 pulley release',bx:'core needle biopsy',inj};
+ const a=['asp','fen','hyd','dis','hvi','blk','rel','bx','inj'].filter(k=>p.k.includes(k)).map(k=>W[k]);return `${a.length?and(a):'procedure'} of the ${pl}`}
+const axis=(T,v)=>{const s=AXIS[v]||v;return /^in (short|long) axis$/.test(s)?`${s} to the ${T.w||TY[T.ty].w}`:s};
+function steps(x,p){ // [標籤, 句子]
+ const T=x.T,Y=TY[T.ty],pl=pplace(x,p),w=T.w||Y.w,S=[],has=k=>p.k.includes(k),cf=k=>p.cf.includes(k),D=drugsOf(p),oth=(p.drT||'').trim(),ds=[...D.map(d=>amount(d,p.dr[d.id])),...(oth?[oth.replace(/[.。]$/,'')]:[])];
+ if(p.pos)S.push(['Position',`The patient was positioned ${p.pos}.`]);
+ if(cf('dop'))S.push(['Planning','Doppler imaging was used to plan a needle path that avoided vessels.']);
+ if(p.la.on)S.push(['Local anesthesia',`The skin and subcutaneous tissue were anesthetized with ${amount(DBY.lid,p.la)}.`]);
+ const nd=[p.ga&&p.ga+'-gauge',p.len&&p.len+'-inch'].filter(Boolean).join(', '),to=has('rel')&&p.k.length===1?`to the A1 pulley of the ${pl.replace(/ flexor tendon sheath.*/,'')}`:(T.ty==='tendon'||T.ty==='lig')?intra(p)?`into the abnormal portion of the ${pl}`:p.dep?`to a position ${p.dep} ${pl}`:`to the ${pl}`:T.ty==='calc'&&!has('lav')&&!has('fen')?'into the subacromial-subdeltoid bursa':Y.into(pl);
+ S.push(['Needle placement',`${p.vw?`With the transducer ${axis(T,p.vw)}, ${an(nd?nd+' needle':'needle')}`:cap(an(nd?nd+' needle':'needle'))} was advanced${p.pl==='i'?' in-plane':p.pl==='o'?' out-of-plane':''}${p.dir?` from ${p.dir}`:''} ${to} under real-time ultrasound guidance.`]);
+ const tip=(T.ty==='tendon'||T.ty==='lig')?intra(p)?`within the abnormal portion of the ${w}`:p.dep?`${p.dep} ${w}`:`at the ${w}`:T.ty==='nerve'&&T.w?`adjacent to the ${T.w}`:T.ty==='calc'&&!has('lav')&&!has('fen')?'within the bursa':Y.tip;
+ if(cf('tip'))S.push(['Confirmation',`Needle tip position ${tip} was confirmed with ultrasound${cf('orth')?' in two orthogonal planes':''}.`]);
+ if(cf('neg'))S.push(['Confirmation','There was no blood return on aspiration before injection.']);
+ if(has('asp')){const a=p.asp;S.push(['Aspiration',a.dry?'No fluid could be aspirated.':`${a.ml?`A total of ${a.ml} mL of ${sp(a.c)}fluid was`:`${cap(sp(a.c)+'fluid')} was`} aspirated${(a.to||[]).length?` and sent for ${and(a.to)}`:''}.`])}
+ if(has('lav'))S.push(['Lavage',`The calcific deposit was lavaged and aspirated${p.lav.n?` using a ${p.lav.n}-needle technique`:''}${p.lav.r==='yes'?', with return of calcific material':p.lav.r==='no'?', without return of calcific material':''}.`]);
+ if(has('fen'))S.push(['Fenestration',`${p.fen?`Approximately ${p.fen} needle passes were`:'Repeated needle passes were'} made through the ${T.ty==='cyst'?'cyst wall':T.ty==='calc'?'calcific deposit':`abnormal portion of the ${w}`}.`]);
+ if(has('rel'))S.push(['Release','The A1 pulley was released percutaneously under ultrasound guidance.']);
+ if(has('bx'))S.push(['Biopsy',`${p.cores?`${cap(NUMW[p.cores]||p.cores)} core sample${p.cores==='1'?' was':'s were'}`:'Core samples were'} obtained and sent for histopathology.`]);
+ if(ds.length){const vols=D.map(d=>+p.dr[d.id].ml),tot=!oth&&D.length>1&&vols.every(v=>v>0)?` (total volume ${Math.round(vols.reduce((a,b)=>a+b,0)*100)/100} mL)`:'',L=and(ds),v=ds.length>1?'were':'was',wh=T.ty==='calc'?' into the subacromial-subdeltoid bursa':'';
+  S.push(['Injection',has('hyd')?`Hydrodissection was performed with ${L}${tot}.`:has('dis')?`Hydrodilatation was performed with ${L}${tot}.`:has('hvi')?`High-volume injection was performed with ${L}${tot}.`:has('blk')?`The block was performed with ${L}${tot}.`:(th=>/^\d/.test(L)?`An injection of ${L}${tot}${wh} was ${th}performed.`:`${cap(L)}${tot} ${v} ${th}injected${wh}.`)(has('asp')||has('lav')||has('fen')||has('rel')?'then ':'')])}
+ if(cf('spr')&&ds.length){const s=(T.ty==='tendon'||T.ty==='lig')?intra(p)?`Injectate was seen within the abnormal portion of the ${w}.`:`Injectate spread around the ${w}, without ${w==='tendon'?'intratendinous':w==='ligament'?'intraligamentous':'intrafascial'} injection.`:T.ty==='nerve'&&T.w?`Injectate spread around the ${T.w}.`:Y.spr;if(s)S.push(['Injectate',s])}
+ if((p.note||'').trim())S.push(['Comment',dot(cap(p.note.trim()))]);
+ if(p.ptx&&T.ptx)S.push(['Post-procedure scan','Lung sliding was present after the procedure, without sonographic evidence of pneumothorax.']);
+ if(cf('img'))S.push(['Images','Representative images, including the needle at the target, were archived.']);
+ return S}
+const NUMW={1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine'};
+function before(c){const S=[],w=[c.cw&&'written',c.cv&&'verbal'].filter(Boolean);
+ if(w.length)S.push(['Consent',(c.risk||[]).length?`The benefits and potential risks of the procedure (${and(c.risk)}) were discussed, and ${and(w)} informed consent was obtained.`:`${cap(and(w))} informed consent was obtained.`]);
+ const k=[c.alg&&'allergies',c.ac&&'anticoagulant and antiplatelet use'].filter(Boolean);if(k.length)S.push(['Safety review',`${cap(and(k))} ${c.alg?'were':'was'} reviewed.`]);
+ if(c.to)S.push(['Time-out','A time-out was performed to verify the patient, procedure, and site.']);
+ if(c.skin||(c.ster||[]).length)S.push(['Preparation',[c.skin&&`The skin was prepared with ${c.skin}.`,(c.ster||[]).length&&`Sterile technique was used, with ${and(c.ster)}.`].filter(Boolean).join(' ')]);
+ return S}
+function after(c){const S=[],T=[];
+ if(c.tol==='well')T.push('The patient tolerated the procedure well.');if(c.tol==='poor')T.push('The patient tolerated the procedure poorly.');
+ const cp=[...(c.comp||[]),...((c.compT||'').trim()?[c.compT.trim().replace(/[.。]$/,'')]:[])];
+ if(c.none)T.push('There were no immediate complications.');else if(cp.length)T.push(`Immediate complication: ${and(cp)}.`);
+ if(T.length)S.push(['Outcome',T.join(' ')]);
+ const P=pain(c);if(P)S.push(['Pain score',`The pain score was ${P}.`]);if(c.obs)S.push(['Observation',`The patient was observed for ${c.obs} minutes after the procedure.`]);return S}
+const okN=v=>v!==''&&v!=null&&+v>=0&&+v<=10;
+const pain=c=>okN(c.p0)&&okN(c.p1)?`${c.p0}/10 before and ${c.p1}/10 after the procedure`:okN(c.p0)?`${c.p0}/10 before the procedure`:okN(c.p1)?`${c.p1}/10 after the procedure`:'';
+function procOut(st,cfg){const Q=procs(st),c=st.pc||{},o={n:Q.length,titles:[],F:[],P:'',I:[],home:[],A:[],sides:[]};if(!Q.length)return o;
+ const list=cfg.style==='list',fmt=S=>list?S.map(([l,t])=>`- ${l}: ${t}`).join('\n'):S.map(s=>s[1]).join(' '),pre=before(c),post=after(c),B=[];
+ const cp=[...(c.comp||[]),...((c.compT||'').trim()?[c.compT.trim().replace(/[.。]$/,'')]:[])],tail=c.none?', without immediate complication':cp.length?`, with ${and(cp)}`:'';
+ const mk=Q.map(x=>{const p=st.px[x.k];return {x,p,n:pname(x,p),pl:pplace(x,p),S:steps(x,p)}});
+ for(const {x,p,n,pl} of mk){o.titles.push('Ultrasound-guided '+n);o.sides.push(x.side);
+  const f=[...(p.pre||[]),...((p.preT||'').trim()?[p.preT.trim().replace(/[.。]$/,'')]:[])];if(f.length){const t=`Limited pre-procedure ultrasound of the ${pl} showed ${and(f)}.`;o.F.push(t);o.I.push(t)}}
+ mk.forEach(({p,n},i)=>{const ok=p.cf.includes('tip')&&c.none;o.I.push(`${ok?'Successful ultrasound':'Ultrasound'}-guided ${n}${tail}.${i===mk.length-1&&pain(c)?` Pain score ${pain(c)}.`:''}`)});
+ if(mk.length===1)o.P=fmt([...pre,...mk[0].S,...post]);else{if(pre.length)B.push(fmt(pre));for(const m of mk)B.push(m.pl.toUpperCase()+'\n'+fmt(m.S));if(post.length)B.push(fmt(post));o.P=B.join('\n\n')}
+ o.home=HOME.filter(h=>(c.home||{})[h[0]]).map(h=>h[2]);
+ // 提醒
+ const miss=[!(c.cw||c.cv)&&'同意',!c.to&&'time-out',!c.skin&&'皮膚消毒',!(c.none||cp.length)&&'併發症'].filter(Boolean);if(miss.length)o.A.push(`介入紀錄還缺：${miss.join('、')}`);
+ for(const {x,p} of mk){const T=x.T,D=drugsOf(p),z=({R:'右',L:'左'}[x.side]||'')+(x.sub&&x.R.subs?(x.R.subs.find(s=>s[0]===x.sub)||[])[1]+' ':'')+T.zh,A=m=>o.A.push(`${z}：${m}`),st0=D.filter(d=>d.c==='st');
+  if(!x.side&&!T.mid)A('還沒選左右側');if(x.R.sub&&!x.sub)A('還沒選哪一指');if((T.lv||T.lvT)&&!lvOf(T,p).length)A('還沒選節段或位置');if(x.R.site&&!(p.site||'').trim())A('還沒填病灶位置');
+  if(!p.k.length)A('還沒選術式');
+  const m=[!p.ga&&'針號',!p.pl&&'進針方式',!p.cf.includes('tip')&&'針尖到位',!p.cf.includes('img')&&'影像已存'].filter(Boolean);if(m.length)A(`還沒記錄${m.join('、')}`);
+  if(['inj','hyd','dis','hvi','blk'].some(k=>p.k.includes(k))&&!D.length&&!(p.drT||'').trim())A('還沒選藥物');
+  if(p.k.length&&D.length&&!['inj','hyd','dis','hvi','blk'].some(k=>p.k.includes(k)))A('有選藥物，但術式沒有選注射');
+  for(const d of D){const v=p.dr[d.id];if(d.u&&!v.dose||!d.u&&!v.ml)A(`${d.zh} 還沒填${d.u?'劑量':'容量'}`);if(d.pc&&!v.pc)A(`${d.zh} 還沒選濃度`)}
+  if(p.la.on&&!(p.la.ml&&p.la.pc))A(`皮膚局麻還沒填${[!p.la.pc&&'濃度',!p.la.ml&&'容量'].filter(Boolean).join('與')}`);
+  if(p.k.includes('asp')&&!p.asp.dry&&!p.asp.ml)A('抽吸量還沒填');
+  if(st0.length){if(T.nost)A('筆記建議這個目標不用類固醇');if((T.ty==='tendon'||T.ty==='lig')&&intra(p))A('類固醇不打進肌腱或韌帶實質（M p.19–20）');
+   if(['cloudy yellow','purulent'].includes(p.asp.c))A('抽出液混濁或膿樣，懷疑感染時不打類固醇');else if(T.inf&&!p.k.includes('asp'))A('這個滑囊先排除感染，筆記建議先抽再決定打不打類固醇');
+   if(T.np&&st0.some(d=>!d.np))A('頸部只用 non-particulate 類固醇');if(T.sup&&!(c.risk||[]).includes(RISK[6][0]))A('淺層注射，同意內容可加上皮膚脫色與脂肪萎縮')}
+  if(T.ty==='joint'&&D.some(d=>d.id==='bup'))A('bupivacaine 對軟骨毒性較高（R p.xiii）');
+  if(T.ptx&&!p.ptx)A('術後還沒記錄排除氣胸')}
+ for(const k of ['p0','p1'])if(c[k]!==''&&c[k]!=null&&!okN(c[k]))o.A.push('疼痛分數應為 0 到 10');
+ return o}
+if(typeof module!=='undefined')Object.assign(module.exports,{PREG,TY,TECH,DRUG,DBY,DEPTH,CONF,HOME,RISK,SKIN,STER,WHY,COMP,ASPC,SENT,POSN,DIRS,pkey,newProc,pplace,procOut});
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),cl=o=>JSON.parse(JSON.stringify(o));
+const ZS={R:'右',L:'左',M:'中線'};
+const DEF={style:'prose',int:'C',probe:['high-frequency linear'],mhz:'',planes:true,tec:true,doc:'',rt:{}};
+const fresh=()=>({cur:'shoulder',side:'',sub:'',ex:{},pt:{},ind:[],indT:'',cmp:'',cmpT:'',tech:{},lim:[],rec:{},recT:'',lock:{},mode:'d',px:{},pn:0,pc:{risk:[],ster:[],comp:[],why:[],home:{}}});
+const VER='2026/12/31 19:36',okF=f=>f&&typeof f.id==='string'&&/^f/.test(f.id)&&typeof f.t==='string';
+let st=fresh(),cfg={...DEF},tpl=[],fix=[];
+try{const j=JSON.parse(localStorage.getItem('msk.us')||'{}');cfg={...DEF,...j.cfg};tpl=Array.isArray(j.tpl)?j.tpl.filter(t=>t&&t.r&&(t.p?PR[t.r]&&t.p.every(x=>PR[t.r].by[x.t]):RG[t.r]&&t.s)):[];fix=Array.isArray(j.fix)?j.fix.filter(okF):[]}catch(e){}
+const local=()=>{try{localStorage.setItem('msk.us',JSON.stringify({cfg,tpl,fix}));return true}catch(e){return false}};
+const R=()=>RG[st.cur],key=()=>keyOf(st.cur,st.side,st.sub),ex=()=>st.ex[key()]||(st.ex[key()]=newExam()),X=()=>parse(key());
+const so=id=>{const e=ex();return e.s[id]||(e.s[id]={v:'',m:{},f:{},note:''})};
+const zn=(x,e)=>(ZS[x.side]||'')+(x.sub?(x.R.sub.find(s=>s[0]===x.sub)||[])[1]:x.R.zh);
+const PM=()=>st.mode==='p',Pr=()=>PR[st.cur],pk=T=>pkey(st.cur,T.mid?'':st.side,T.mid?'':st.sub,T.id),mine=()=>procs(st).filter(x=>x.r===st.cur&&(x.T.mid||x.side===st.side&&x.sub===st.sub)),pz=x=>(ZS[x.side]||'')+(x.sub?(x.R.subs.find(s=>s[0]===x.sub)||[])[1]+' ':'')+x.T.zh;
+// ---------- 畫面
+const btn=(on,at,t,c='c')=>`<button class="${c} ${on?'on':''}" aria-pressed="${!!on}" ${at}>${t}</button>`;
+const seg=(l,cur,a)=>`<span class="seg">${l.map(([v,z])=>`<button data-${a}="${E(v)}" aria-pressed="${cur===v}">${z}</button>`).join('')}</span>`;
+function put(id,h){if($(id).innerHTML===h)return;const a=document.activeElement,d=a&&$(id).contains(a)?[...a.attributes].filter(z=>/^data-/.test(z.name)):[];$(id).innerHTML=h;if(d.length){const n=$(id).querySelector(d.map(z=>`[${z.name}="${CSS.escape(z.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}}
+function bar(){const L=exams(st),Q=procs(st);put('mode',seg([['d','診斷檢查'],['p','介入處置']],st.mode,'md'));
+ $('more').innerHTML=L.length+Q.length>1?L.map(y=>`<button class="ln" data-go="${E(y.k)}">${zn(y)}${Q.length?'檢查':''}</button>`).join('')+Q.map(y=>`<button class="ln" data-gp="${E(y.k)}">${E(pz(y))}</button>`).join(''):'';
+ if(PM())return barP(Q);
+ const x=X(),e=ex(),s=scope(x,e,cfg);
+ $('tabs').innerHTML=REGIONS.map(r=>`<button role="tab" data-r="${r.id}" aria-selected="${st.cur===r.id}">${r.zh}${L.some(y=>y.r===r.id)?'<i>●</i>':''}</button>`).join('');
+ const other=st.side==='R'?'L':st.side==='L'?'R':'',has=touched(e);
+ const h=`<span class="${st.side?'':'need'}">${seg([['R','右側'],['L','左側'],...(R().site?[['M','中線']]:[])],st.side,'side')}</span>${R().sub?`<span class="${st.sub?'':'need'}">${seg(R().sub,st.sub,'sub')}</span>`:''}${R().req.length?seg([['C','完整檢查'],['L','局部檢查']],e.int||cfg.int,'int'):''}
+ <span class="strip">${R().g.map(g=>`<div>${g[2].map(q=>{const o=e.s[q.id]||{},v=o.v==='a'&&!given(o)?'':o.v;return `<button class="${v||(q.req||!R().req.length?'':'x')}" data-jump="${q.id}" title="${E(q.zh)}" aria-label="${E(q.zh)}：${v==='n'?'正常':v==='a'?'異常':'未評估'}"></button>`}).join('')}</div>`).join('')}</span>
+ ${R().req.length?`<span id="cnt">已評估 ${s.done} / ${s.total}${s.full&&s.want?'，完整':''}</span>`:''}<button class="ln" data-act="rest">其餘全部正常</button>${has&&other?`<button class="ln" data-act="copyto">複製到${ZS[other]}側</button><button class="ln" data-act="moveto">改成${ZS[other]}側</button>`:''}`;
+ put('ex',h)}
+function barP(Q){const M=mine(),o=st.side==='R'?'L':st.side==='L'?'R':'',mv=M.some(x=>!x.T.mid);
+ $('tabs').innerHTML=PREG.map(r=>`<button role="tab" data-r="${r.id}" aria-selected="${st.cur===r.id}">${r.zh}${Q.some(y=>y.r===r.id)?'<i>●</i>':''}</button>`).join('');
+ put('ex',`<span class="${st.side||M.length&&!mv?'':'need'}">${seg([['R','右側'],['L','左側'],...(Pr().site?[['M','中線']]:[])],st.side,'side')}</span>${Pr().subs?`<span class="${st.sub?'':'need'}">${seg(Pr().subs,st.sub,'sub')}</span>`:''}${mv&&o?`<button class="ln" data-act="pcopy">複製到${ZS[o]}側</button><button class="ln" data-act="pmove">改成${ZS[o]}側</button>`:''}`)}
+const num=(at,v,l,u)=>`<label>${l}<input type="number" min="0" step="any" inputmode="decimal" ${at} value="${E(v)}"> ${u==='mm2'?'mm²':u}</label>`;
+function fieldH(s,f,q,v){const at=`data-s="${s.id}" data-f="${f}" data-k="${q.k}"`;
+ return `<div class="fl"><span>${q.zh}</span><span class="ch">${q.o.map(o=>btn(q.m?(v[q.k]||[]).includes(o.en):v[q.k]===o.en,`${at} data-o="${E(o.en)}" title="${E(o.en)}"`,E(o.z))).join('')}</span></div>`}
+function rowH(s){const o=ex().s[s.id]||{v:'',m:{},f:{},note:''},v=o.v||'';
+ const meas=v&&s.m&&s.m.length?`<div class="ms">${s.m.map(q=>num(`data-s="${s.id}" data-m="${q.k}"`,(o.m||{})[q.k],q.zh,q.u)).join('')}</div>${s.m.filter(q=>q.ref).map(q=>`<p class="hint">${E(q.zh)}：${E(q.ref)}</p>`).join('')}`:'';
+ const body=v==='a'?`<div class="ch">${findsOf(s).map(f=>btn((o.f||{})[f],`data-s="${s.id}" data-t="${f}"`,E(FIND[f].zh))).join('')}</div>${s.ref?`<p class="hint">${E(s.ref)}</p>`:''}
+ ${findsOf(s).filter(f=>(o.f||{})[f]).map(f=>{const F=fieldsOf(f,s),N=F.filter(q=>!q.o);return `<div class="fd"><h3>${E(FIND[f].zh)}</h3>${F.filter(q=>q.o).map(q=>fieldH(s,f,q,o.f[f])).join('')}${N.length?`<div class="ms">${N.map(q=>num(`data-s="${s.id}" data-f="${f}" data-n="${q.k}"`,o.f[f][q.k],q.zh,q.u)).join('')}</div>`:''}</div>`}).join('')}`:'';
+ return `<div class="st ${v}" id="s-${s.id}"><div class="sh"><div class="nm"><b>${E(s.zh)}${s.req||!R().req.length?'':'<em>加掃</em>'}</b><small>${E(s.n)}</small></div><div class="v"><button data-s="${s.id}" data-v="n" aria-pressed="${v==='n'}">正常</button><button data-s="${s.id}" data-v="a" aria-pressed="${v==='a'}">異常</button></div></div>${v==='a'||meas||o.note?`<div class="bd">${meas}${body}${v==='a'||o.note?`<input type="text" class="wide" style="margin-top:8px" data-s="${s.id}" data-note="1" value="${E(o.note)}" placeholder="補充一句（英文），會接在這個結構後面" autocomplete="off" aria-label="${E(s.zh)} 補充">`:''}</div>`:''}</div>`}
+const row=(t,h)=>`<div class="row"><b>${t}</b><div class="ch">${h}</div></div>`;
+function pre(){if(PM())return preP();const e=ex(),T=tpl.filter(t=>t.s&&t.r===st.cur);
+ $('pre').innerHTML=(R().site?row('病灶位置',`<input type="text" id="site" class="wide" data-e="site" value="${E(e.site)}" placeholder="英文，例：dorsal forearm、posterior thigh" autocomplete="off">`):'')
+ +row('適應症',R().ind.concat(REGIONS.flatMap(r=>r===R()?[]:r.ind).filter((s,i,a)=>a.indexOf(s)===i&&st.ind.includes(s.split('|')[0])&&!R().ind.some(z=>z.split('|')[0]===s.split('|')[0]))).map(s=>{const [en,z]=s.split('|');return btn(st.ind.includes(en),`data-ind="${E(en)}" title="${E(en)}"`,z)}).join('')+`<input type="text" id="indT" style="flex:1 1 220px" data-x="indT" value="${E(st.indT)}" placeholder="其他，例：3 months, after a fall" autocomplete="off">`)
+ +(R().q.length||T.length?row('常見發現',T.map(t=>btn(1,`data-tpl="${E(t.id)}"`,E(t.n))).join('')+R().q.map(([z,s,f])=>btn(((e.s[s]||{}).v==='a')&&(e.s[s].f||{})[f],`data-q="${s}:${f}"`,z)).join('')):'')}
+function post(){if(PM())return postP();const e=ex(),t=st.tech;
+ $('post').innerHTML=`<div class="gh"><h2>整體</h2><small>最痛點、技術、限制與建議</small></div>`
+ +row('最痛點掃描',btn(e.foc==='no','data-foc="no"','無額外異常')+btn(e.foc==='yes','data-foc="yes"','對應到病灶')+(e.foc==='yes'?`<input type="text" id="focT" data-e="focT" style="flex:1 1 220px" value="${E(e.focT)}" placeholder="對應到什麼（英文），不填則寫 the abnormality described above" autocomplete="off">`:''))
+ +row('技術',btn(t.dop==='color','data-dop="color"','Color Doppler')+btn(t.dop==='power','data-dop="power"','Power Doppler')+btn(t.dyn,'data-te="dyn"','動態檢查')+btn(t.con,'data-te="con"','對側比較'))
+ +row('舊片比較',btn(st.cmp==='none','data-cmp="none"','無舊片')+btn(st.cmp==='prior','data-cmp="prior"','有舊片')+(st.cmp==='prior'?`<input type="text" id="cmpT" data-x="cmpT" style="flex:1 1 220px" value="${E(st.cmpT)}" placeholder="例：Ultrasound dated 2026/05/02" autocomplete="off">`:''))
+ +row('檢查限制',LIMS.map(s=>{const [en,z]=s.split('|');return btn(st.lim.includes(en),`data-lim="${E(en)}" title="${E(en)}"`,z)}).join(''))
+ +row('建議',RECS.map(([k,z,en])=>btn(st.rec[k],`data-rec="${k}" title="${E(en)}"`,z)).join('')+`<input type="text" id="recT" data-x="recT" style="flex:1 1 220px" value="${E(st.recT)}" placeholder="其他建議（英文）" autocomplete="off">`)}
+const cb=(k,pa,w,on,o,z,ti)=>btn(on,`data-c="${E(k)}" data-pa="${pa}" data-w="${w}" data-o="${E(o)}"${ti&&ti.length>4&&ti!==z?` title="${E(ti)}"`:''}`,E(z));
+const many=(k,pa,l,a,w='m')=>l.map(([en,z])=>cb(k,pa,w,(a||[]).includes(en),en,z,en)).join(''),one=(k,pa,l,v)=>l.map(([en,z])=>cb(k,pa,'s',v===en,en,z,en)).join('');
+const inp=(k,pa,v,ph,s)=>`<input type="text" data-c="${E(k)}" data-pa="${pa}" value="${E(v)}" placeholder="${E(ph)}" aria-label="${E(ph)}" autocomplete="off" style="${s||'flex:1 1 200px'}">`;
+const nu=(k,pa,v,l,u,x)=>`<label>${l}<input type="number" min="0" step="any" inputmode="decimal" data-c="${E(k)}" data-pa="${pa}" value="${E(v)}"${x||''}> ${u}</label>`;
+const sel=(k,pa,l,v,z)=>{const has=!v||l.some(o=>o[0]===v);return `<select data-c="${E(k)}" data-pa="${pa}" aria-label="${z}"><option value="">${z}</option>${(has?l:[...l,[v,v]]).map(([en,zh])=>`<option value="${E(en)}"${v===en?' selected':''}>${E(zh)}</option>`).join('')}</select>`};
+const VW=[['S','短軸'],['L','長軸'],['T','橫切'],['G','矢狀切'],['C','冠狀切'],['O','斜切']];
+const INJ=['inj','hyd','dis','hvi','blk'];
+function card(x){const {T,k}=x,p=st.px[k],Y=TY[T.ty],K=T.k||Y.k,has=a=>p.k.includes(a),pre0=Y.pre.map(s=>s.split('|')),D=DRUG.filter(d=>p.dr[d.id]);
+ const dl=d=>{const v=p.dr[d.id],a=`dr.${d.id}.`;return `<div class="dg"><b>${E(d.zh)}</b>${d.kind?one(k,a+'kind',d.kind,v.kind):''}${d.pc?one(k,a+'pc',d.pc.map(c=>[c,c+'%']),v.pc):''}${d.tx?inp(k,a+'tx',v.tx,'品名（英文）','width:150px'):''}${d.u?nu(k,a+'dose',v.dose,'劑量',d.u):''}${nu(k,a+'ml',v.ml,'容量','mL')}</div>`};
+ return `<section class="pc" id="pc-${T.id}"><div class="sh"><div class="nm"><b>${E(pz(x))}</b><small>${E(pplace(x,p))}</small></div><button class="lk" data-pdel="${E(k)}">移除</button></div>
+ ${T.ref||T.cau.length?`<div class="ref">${T.ref?`<p>${E(T.ref)}</p>`:''}${T.cau.map(c=>`<p class="cau">${E(c)}</p>`).join('')}</div>`:''}`
+ +(x.R.site?row('病灶位置',inp(k,'site',p.site,'英文，例：dorsal forearm')):'')
+ +(T.lv||T.lvT?row(x.r==='spine'?'節段':'位置',(T.lv?many(k,'lv',T.lv,p.lv,T.lvm?'m':'1'):'')+(T.lvT?inp(k,'lvT',p.lvT,T.lvT,'flex:0 1 220px'):'')):'')
+ +(K.length>1?row('術式',many(k,'k',K.map(a=>[a,TECH[a]]),p.k)):'')
+ +row('術前所見',many(k,'pre',pre0,p.pre)+inp(k,'preT',p.preT,'其他所見（英文名詞）'))
+ +row('進針路徑',T.ap.map((a,i)=>btn(p.vw===a.v&&p.pl===a.p&&p.dir===a.d,`data-ap="${i}" data-k2="${E(k)}"`,E(a.z))).join('')+`<span class="ch" style="flex:1 1 100%">${one(k,'pl',[['i','平面內'],['o','平面外']],p.pl)}${sel(k,'vw',VW,p.vw,'探頭切面')}${sel(k,'dir',DIRS,p.dir,'進針方向')}</span>`)
+ +(T.ty==='tendon'||T.ty==='lig'?row('針尖深度',one(k,'dep',DEPTH.map(([en,z])=>[en,T.ty==='lig'?z.replace('腱周','').replace('腱深面','韌帶深面').replace('腱內','韌帶內'):z]),p.dep)):'')
+ +row('針具',one(k,'ga',NEEDLE.ga.map(g=>[g,g+'G']),p.ga)+`<span class="ch" style="flex:1 1 100%">${one(k,'len',NEEDLE.len.map(g=>[g,g+' 吋']),p.len)}</span>`)
+ +row('擺位',one(k,'pos',POSN,p.pos))
+ +row('皮膚局麻',cb(k,'la.on','b',p.la.on,'1','Lidocaine')+(p.la.on?one(k,'la.pc',[['1','1%'],['2','2%']],p.la.pc)+nu(k,'la.ml',p.la.ml,'','mL'):''))
+ +(has('asp')?row('抽吸',nu(k,'asp.ml',p.asp.ml,'抽出','mL')+cb(k,'asp.dry','b',p.asp.dry,'1','抽不出液體')+(p.asp.dry?'':one(k,'asp.c',ASPC,p.asp.c)))+(p.asp.dry?'':row('送檢',many(k,'asp.to',SENT,p.asp.to))):'')
+ +(has('lav')?row('鈣化沖洗',one(k,'lav.n',[['single','單針'],['two','雙針']],p.lav.n)+one(k,'lav.r',[['yes','有抽出鈣化'],['no','沒有抽出鈣化']],p.lav.r)):'')
+ +(has('fen')?row('穿刺次數',nu(k,'fen',p.fen,'約','次')):'')+(has('bx')?row('切片',nu(k,'cores',p.cores,'','條')):'')
+ +(!p.k.length||p.k.some(a=>INJ.includes(a))||D.length||p.drT?row('藥物',DRUG.map(d=>btn(p.dr[d.id],`data-dg="${d.id}" data-k2="${E(k)}"`,E(d.zh))).join('')+D.map(dl).join('')+inp(k,'drT',p.drT,'其他藥物與劑量（英文）','flex:1 1 100%')):'')
+ +row('確認',many(k,'cf',CONF.filter(c=>!(c[0]==='spr'&&!Y.spr&&T.ty!=='tendon'&&T.ty!=='lig')),p.cf)+(T.ptx?cb(k,'ptx','b',p.ptx,'1','術後排除氣胸'):''))
+ +row('補充',inp(k,'note',p.note,'補充一句（英文），會接在這個處置後面'))+'</section>'}
+function preP(){const T=tpl.filter(t=>t.p&&t.r===st.cur),M=mine().map(x=>x.id),G=[...new Set(Pr().t.map(t=>TY[t.ty].g))],I=(Pr().ind||[]).concat([...REGIONS,...PREG].flatMap(r=>r.ind||[]).filter((s,i,a)=>a.findIndex(z=>z.split('|')[0]===s.split('|')[0])===i&&st.ind.includes(s.split('|')[0])&&!(Pr().ind||[]).some(z=>z.split('|')[0]===s.split('|')[0])));
+ $('pre').innerHTML=row('適應症',I.map(s=>{const [en,z]=s.split('|');return btn(st.ind.includes(en),`data-ind="${E(en)}" title="${E(en)}"`,z)}).join('')+`<input type="text" id="indT" style="flex:1 1 220px" data-x="indT" value="${E(st.indT)}" placeholder="其他，例：3 months, failed oral medication" aria-label="其他適應症" autocomplete="off">`)
+ +(T.length?row('我的範本',T.map(t=>btn(0,`data-tpl="${E(t.id)}"`,E(t.n))).join('')):'')
+ +`<div class="gh"><h2>選目標</h2><small>可以同時選幾個，每個各有一張紀錄</small></div>`+G.map(g=>row(g,Pr().t.filter(t=>TY[t.ty].g===g).map(t=>btn(M.includes(t.id),`data-pt="${t.id}" title="${E(t.en.replace(/\{\w+\} ?/g,''))}"`,E(t.zh))).join(''))).join('')}
+function postP(){const c=st.pc,rt=cfg.rt&&Object.keys(cfg.rt).length;if(!procs(st).length){$('post').innerHTML='';return}
+ $('post').innerHTML=`<div class="gh"><h2>同意、準備與術後</h2><small>這次就診共用一份</small>${rt?'<button class="lk" data-rt="use">套用我的常規</button>':''}<button class="lk" data-rt="save">存成我的常規</button></div>`
+ +row('同意',cb('pc','cw','b',c.cw,'1','書面同意')+cb('pc','cv','b',c.cv,'1','口頭同意')+cb('pc','alg','b',c.alg,'1','已核對過敏史')+cb('pc','ac','b',c.ac,'1','已核對抗凝血藥')+cb('pc','to','b',c.to,'1','Time-out'))
+ +row('說明的風險',many('pc','risk',RISK,c.risk))+row('皮膚消毒',one('pc','skin',SKIN,c.skin))+row('無菌',many('pc','ster',STER,c.ster))
+ +row('導引理由',many('pc','why',WHY,c.why))
+ +`<div class="gh"><h2>術後</h2><small>沒點的項目不會寫進報告</small></div>`
+ +row('耐受',one('pc','tol',[['well','良好'],['poor','不佳']],c.tol))
+ +row('併發症',cb('pc','none','b',c.none,'1','無立即併發症')+(c.none?'':many('pc','comp',COMP,c.comp)+inp('pc','compT',c.compT,'其他併發症（英文）')))
+ +row('疼痛分數',nu('pc','p0',c.p0,'術前','/10',' max="10"')+nu('pc','p1',c.p1,'術後','/10',' max="10"')+nu('pc','obs',c.obs,'觀察','分鐘'))
+ +row('衛教與建議',HOME.map(([h,z,en])=>cb('pc','home.'+h,'b',(c.home||{})[h],'1',z,en)).join('')+`<input type="text" id="recT" data-x="recT" style="flex:1 1 220px" value="${E(st.recT)}" placeholder="其他建議（英文）" aria-label="其他建議" autocomplete="off">`)}
+function reCard(k,b){if(k==='pc'){postP();refocus($('post'),b)}else{const x=procs(st).find(y=>y.k===k),e=$('pc-'+x.id);e.outerHTML=card(x);refocus($('pc-'+x.id),b)}}
+function refocus(e,b){if(!b)return;const n=e.querySelector([...b.attributes].filter(a=>/^data-/.test(a.name)).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}
+function draw(){$('fW').textContent='位置：'+fWhere();if(PM()){preP();$('form').innerHTML=mine().map(card).join('');postP();return out()}pre();$('form').innerHTML=R().g.map((g,i)=>`<div class="gh"><h2>${g[1]}</h2><small>${g[0]}</small><button class="lk" data-gn="${i}">本區其餘正常</button></div><div class="gs">${g[2].map(rowH).join('')}</div>`).join('');post();out()}
+function reRow(id,b){const e=$('s-'+id),d=b&&[...b.attributes].filter(a=>/^data-/.test(a.name));e.outerHTML=rowH(R().by[id]);if(d){const n=$('s-'+id).querySelector(d.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''));if(n)n.focus({preventScroll:true})}}
+// ---------- 輸出
+const PART=[['H','標題與技術'],['F','Findings'],['P','Procedure'],['I','Impression']];
+$('outs').innerHTML=PART.map(([k,t])=>`<div class="out" id="w${k}"><div class="oh"><h3>${t}</h3><button class="lk" data-unlock="${k}" hidden>還原自動</button><button class="g" data-copy="${k}">複製</button></div><textarea id="o${k}" aria-label="${t} 輸出" spellcheck="false" rows="2"></textarea></div>`).join('');
+let B={H:'',F:'',P:'',I:'',R:'',A:[],recs:[]};
+const auto=k=>k==='I'?B.I+(B.R?(B.I?'\n\n':'')+'RECOMMENDATION:\n'+B.R:''):B[k],text=k=>st.lock[k]!==undefined?st.lock[k]:auto(k);
+const fit=t=>{t.style.height='auto';t.style.height=Math.min(Math.max(t.scrollHeight+2,46),460)+'px'};
+function out(){B=build(st,cfg);for(const [k] of PART){const t=$('o'+k),v=text(k),l=st.lock[k]!==undefined;$('w'+k).hidden=!l&&!v&&(k==='P'?!PM():k==='F'&&PM());if(t.value!==v)t.value=v;fit(t);$('w'+k).classList.toggle('lock',l);$('w'+k).querySelector('[data-unlock]').hidden=!l}
+ const h=B.A.map(a=>`<p>${E(a)}</p>`).join('');if($('al').innerHTML!==h)$('al').innerHTML=h;
+ for(const b of document.querySelectorAll('[data-rec]'))b.classList.toggle('r',B.recs.includes(b.dataset.rec)&&!st.rec[b.dataset.rec]);bar()}
+const full=()=>{const p=[text('H')];if(text('F').trim())p.push('FINDINGS:\n'+text('F'));if(text('P').trim())p.push('PROCEDURE:\n'+text('P'));if(text('I').trim())p.push('IMPRESSION:\n'+text('I'));if(cfg.doc.trim()&&(text('F')+text('P')).trim())p.push((text('P').trim()?'Performed and interpreted by: ':'Interpreted by: ')+cfg.doc.trim());return p.filter(s=>s.trim()).join('\n\n')};
+let tt;function toast(m,fn){const t=$('toast');t.innerHTML=E(m)+(fn?' <button>復原</button>':'');t.hidden=false;if(fn)t.querySelector('button').onclick=()=>{fn();t.hidden=true};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,fn?8000:2600)}
+async function copy(s,m){if(!s.trim())return toast('還沒有內容可以複製');let ok=false;
+ try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+ toast(ok?m:'瀏覽器擋下複製，請在輸出框內按 Ctrl+A、Ctrl+C')}
+// ---------- 動作
+const undo=(m,f)=>{const b=cl(st);f();draw();toast(m,()=>{st=b;draw()})};
+function norm(ss){for(const s of ss){const o=so(s.id);if(!o.v&&(s.req||!R().req.length))o.v='n'}}
+const ptFill=()=>{for(const i of document.querySelectorAll('[data-p]')){const v=st.pt[i.dataset.p]||'';i.value=i.type==='date'?v.replaceAll('/','-'):v}};
+function moveKey(f){const a=key(),e=st.ex[a];f();const b=key();if(a!==b&&touched(e)&&!touched(st.ex[b])){st.ex[b]=e;delete st.ex[a]}}
+function moveP(f){const M=mine().filter(x=>!x.T.mid);f();for(const x of M){const n=pk(x.T);if(n!==x.k&&!st.px[n]){st.px[n]=st.px[x.k];delete st.px[x.k]}}}
+const keep=(p,dose)=>{const c=cl(p);for(const k of ['pre','cf','lv'])c[k]=[];for(const k of ['preT','site','fen','cores','note','lvT'])c[k]='';c.asp={};c.ptx=0;delete c.n;delete c.lav.r;if(!dose){delete c.la.ml;for(const v of Object.values(c.dr)){delete v.dose;delete v.ml}}return c};
+const addP=(T,o)=>{const k=pk(T);st.px[k]={...newProc(T),...cl(o||{}),n:++st.pn};return k};
+const at=(k,pa)=>{const a=pa.split('.'),l=a.pop();let o=k==='pc'?st.pc:st.px[k];for(const z of a)o=o[z]||(o[z]={});return [o,l]};
+const strip=e=>{const c=cl(e);c.focT='';for(const o of Object.values(c.s)){o.m={};o.note='';for(const f of Object.values(o.f||{}))for(const k in f)if(typeof f[k]==='string'&&/^[\d.]+$/.test(f[k])&&k!=='gr')delete f[k]}return c};
+function jump(id){const e=$('s-'+id);e.scrollIntoView({block:'center'});e.classList.remove('fx');void e.offsetWidth;e.classList.add('fx')}
+const tog=(a,v)=>{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)};
+const ACT={
+ md:d=>{st.mode=d.md;if(!(PM()?PR:RG)[st.cur]){st.cur='shoulder';st.sub='';if(st.side==='M')st.side=''}draw()},
+ gp:d=>{const x=pparse(d.gp);st.mode='p';st.cur=x.r;if(!x.T.mid){st.side=x.side;st.sub=x.sub}draw();$('pc-'+x.id).scrollIntoView({block:'start'})},
+ pt:d=>{const T=Pr().by[d.pt],k=pk(T);if(!st.px[k]){addP(T);draw()}const e=$('pc-'+T.id);e.scrollIntoView({block:'start'});e.classList.add('fx')},
+ pdel:d=>undo(`已移除${pz(pparse(d.pdel))}`,()=>{delete st.px[d.pdel]}),
+ ap:(d,b)=>{const p=st.px[d.k2],a=pparse(d.k2).T.ap[d.ap],on=p.vw===a.v&&p.pl===a.p&&p.dir===a.d;Object.assign(p,on?{vw:'',pl:'',dir:''}:{vw:a.v,pl:a.p,dir:a.d});reCard(d.k2,b);out()},
+ dg:(d,b)=>{const p=st.px[d.k2];if(p.dr[d.dg])delete p.dr[d.dg];else{p.dr[d.dg]={};const T=pparse(d.k2).T;if(!p.k.length&&(T.k||TY[T.ty].k).includes('inj'))p.k=['inj']}reCard(d.k2,b);out()},
+ c:(d,b)=>{const [o,l]=at(d.c,d.pa),w=d.w;if(w==='b')o[l]=o[l]?0:1;else if(w==='s')o[l]=o[l]===d.o?'':d.o;else if(w==='1')o[l]=(o[l]||[]).includes(d.o)?[]:[d.o];else{const a=o[l]||(o[l]=[]),z=[...b.parentNode.querySelectorAll(`[data-pa="${d.pa}"]`)].map(n=>n.dataset.o);tog(a,d.o);a.sort((x,y)=>z.indexOf(x)-z.indexOf(y))}
+  if(d.pa==='none'&&o.none){o.comp=[];o.compT=''}reCard(d.c,b);out()},
+ rt:d=>{const F=['cw','cv','alg','ac','to','risk','skin','ster'];if(d.rt==='save'){const v={};for(const f of F)if(st.pc[f]&&(!Array.isArray(st.pc[f])||st.pc[f].length))v[f]=cl(st.pc[f]);if(!Object.keys(v).length)return toast('請先點選平常會做的項目');set({rt:v});postP();return toast('已存成我的常規')}
+  undo('已套用我的常規，請確認這位病人每一項都有做到',()=>Object.assign(st.pc,cl(cfg.rt)))},
+ r:d=>{st.cur=d.r;st.sub='';if(st.side==='M'&&!(PM()?Pr():R()).site)st.side='';const L=(PM()?procs(st).filter(x=>!x.T.mid):exams(st)).filter(x=>x.r===d.r);if(L.length&&!L.some(x=>x.side===st.side&&!x.sub)){st.side=L[0].side;st.sub=L[0].sub}draw()},
+ go:d=>{const x=parse(d.go);st.mode='d';st.cur=x.r;st.side=x.side;st.sub=x.sub;draw()},
+ side:d=>{const u=!st.side;if(!u)st.side=d.side;else if(PM())moveP(()=>st.side=d.side);else moveKey(()=>st.side=d.side);draw()},
+ sub:d=>{if(st.sub)st.sub=d.sub;else if(PM())moveP(()=>st.sub=d.sub);else moveKey(()=>st.sub=d.sub);draw()},
+ int:d=>{ex().int=d.int;out()},
+ jump:d=>jump(d.jump),
+ act:d=>{const o=st.side==='R'?'L':'R';
+  if(d.act==='pcopy')return undo(`已複製到${ZS[o]}側，劑量、所見與確認項目沒有帶過去`,()=>{const M=mine().filter(x=>!x.T.mid).map(x=>[x.T,keep(st.px[x.k])]);st.side=o;for(const [T,p] of M)if(!st.px[pk(T)])addP(T,p)});
+  if(d.act==='pmove')return undo(`已改成${ZS[o]}側`,()=>{const M=mine().filter(x=>!x.T.mid),a=st.side,S=M.map(x=>[x.T,st.px[x.k]]);for(const x of M)delete st.px[x.k];const N=procs(st).filter(x=>x.r===st.cur&&x.side===o&&x.sub===st.sub).map(x=>[x.T,st.px[x.k],x.k]);for(const n of N)delete st.px[n[2]];for(const [T,p] of N)st.px[pk(T)]=p;st.side=o;for(const [T,p] of S)st.px[pk(T)]=p});
+if(d.act==='rest')undo('其餘未評估的結構已設為正常，請確認都有掃到',()=>norm(R().all));
+  if(d.act==='copyto')undo(`已複製到${ZS[o]}側，數字與補充文字沒有帶過去`,()=>{const e=strip(ex());st.side=o;st.ex[key()]=e});
+  if(d.act==='moveto')undo(`已改成${ZS[o]}側`,()=>{const a=key(),e=ex(),p=st.ex[keyOf(st.cur,o,st.sub)];st.side=o;st.ex[key()]=e;if(touched(p))st.ex[a]=p;else delete st.ex[a]})},
+ gn:d=>undo('本區其餘已設為正常，請確認都有掃到',()=>norm(R().g[d.gn][2])),
+ q:d=>{const [s,f]=d.q.split(':'),o=so(s);if(o.v==='a'&&o.f[f]){delete o.f[f];if(!Object.keys(o.f).length&&!o.note)o.v=''}else{o.v='a';o.f[f]={}}pre();reRow(s);out();if(o.v==='a'&&o.f[f])jump(s)},
+ v:(d,b)=>{const o=so(d.s);o.v=o.v===d.v?'':d.v;reRow(d.s,b);pre();out()},
+ t:(d,b)=>{const o=so(d.s);if(o.f[d.t])delete o.f[d.t];else o.f[d.t]={};reRow(d.s,b);pre();out()},
+ o:(d,b)=>{const v=so(d.s).f[d.f],q=fieldsOf(d.f,R().by[d.s]).find(q=>q.k===d.k);if(q.m){const a=v[d.k]||(v[d.k]=[]);tog(a,d.o);v[d.k]=q.o.map(o=>o.en).filter(o=>a.includes(o));if(!v[d.k].length)delete v[d.k]}else if(v[d.k]===d.o)delete v[d.k];else v[d.k]=d.o;reRow(d.s,b);out()},
+ ind:d=>{tog(st.ind,d.ind);pre();out()},lim:d=>{tog(st.lim,d.lim);post();out()},
+ foc:d=>{const e=ex();e.foc=e.foc===d.foc?'':d.foc;post();out()},dop:d=>{st.tech.dop=st.tech.dop===d.dop?'':d.dop;post();out()},te:d=>{st.tech[d.te]=!st.tech[d.te];post();out()},
+ cmp:d=>{st.cmp=st.cmp===d.cmp?'':d.cmp;post();out()},rec:d=>{st.rec[d.rec]=!st.rec[d.rec];post();out()},
+ unlock:d=>{delete st.lock[d.unlock];out()},copy:d=>d.copy==='ALL'?copy(full(),B.A.length?`已複製，但還有 ${B.A.length} 項提醒`:'已複製整份報告'):copy(text(d.copy),'已複製'),
+ tpl:d=>{const t=tpl.find(t=>t.id===d.tpl);if(t&&t.p)return undo(`已帶入「${t.n}」，請核對藥物、劑量與路徑`,()=>{for(const x of t.p){const {t:id,...o}=x;addP(Pr().by[id],o)}});if(t)undo(`已帶入「${t.n}」，請核對每一項`,()=>{const e=ex();e.s=cl(t.s);e.int=t.int||''})},
+ tdel:d=>{const t=tpl.find(t=>t.id===d.tdel);tpl=tpl.filter(x=>x!==t);local();drop(t);draw();tList();toast(`已刪除「${t.n}」`,()=>{t.up=0;tpl.push(t);local();push(t);draw();tList()})},
+ fdel:d=>{const f=fix.find(f=>f.id===d.fdel);fix=fix.filter(x=>x!==f);local();drop(f);fList();toast('已刪除一項',()=>{f.up=0;fix.push(f);local();pushF(f);fList()})},
+ fdone:d=>{const f=fix.find(f=>f.id===d.fdone);f.done=f.done?0:1;f.up=0;local();pushF(f);fList()},
+ cs:d=>set({style:d.cs}),ci:d=>set({int:d.ci}),cp:d=>{const p=[...cfg.probe];tog(p,d.cp);set({probe:p})}};
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+ for(const k of ['fdel','fdone','c','md','gp','pt','pdel','ap','dg','rt','r','go','side','sub','int','jump','act','gn','q','v','t','o','ind','lim','foc','dop','te','cmp','rec','unlock','copy','tpl','tdel','cs','ci','cp'])if(d[k]!==undefined)return ACT[k](d,b);
+ if(b.id==='clear'){const o=st;st={...fresh(),cur:o.cur,mode:o.mode};ptFill();draw();scrollTo(0,0);toast('已清空',()=>{st=o;ptFill();draw()})}
+ if(b.id==='fxB')return fxShow($('fx').hidden);if(b.id==='fxX')return fxShow(false);
+ if(b.id==='fAdd'){const t=$('fT').value.trim();if(!t){$('fT').focus();return toast('請先寫要改什麼')}const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,w:fWhere(),d:TODAY(),v:VER,done:0,re:'',up:0};fix.push(f);$('fT').value='';const ok=local();pushF(f);fList();return toast(ok||col?'已記下來':'這個瀏覽器不允許儲存，請先複製清單')}
+ if(b.id==='fCopy'){const L=fix.filter(f=>!f.done);return L.length?copy('請依這份修改清單調整肌骨超音波報告：\n'+L.map((f,i)=>`${i+1}. [${f.w}] ${f.t}（${f.d} 記，版本 ${f.v}）`).join('\n'),`已複製 ${L.length} 項，貼到 Claude 對話就可以`):toast('目前沒有待改的項目')}
+ if(b.id==='toOut')$('out').scrollIntoView();
+ if(b.id==='tSave'){const n=$('tName').value.trim();if(!n)return toast('請先輸入範本名稱');const nid=f=>{const i=tpl.findIndex(f);return [i,i>=0?tpl[i].id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]},store=(i,t)=>{if(i>=0)tpl[i]=t;else tpl.push(t);$('tName').value='';const ok=local();push(t);pre();tList();toast(ok||col?`已儲存「${n}」`:'這個瀏覽器不允許儲存，請用匯出保留')};
+  if(PM()){const M=mine();if(!M.length)return toast('這個部位還沒有選介入目標');const [i,id]=nid(t=>t.n===n&&t.r===st.cur&&t.p);return store(i,{id,n,r:st.cur,p:M.map(x=>({t:x.id,...keep(st.px[x.k],1)})),up:0})}
+  if(!touched(ex()))return toast('這個部位還沒有勾選內容');
+  const s={};for(const k in ex().s)if(ex().s[k].v)s[k]=cl(ex().s[k]);const [i,id]=nid(t=>t.n===n&&t.r===st.cur&&t.s);store(i,{id,n,r:st.cur,int:ex().int,s,up:0})}
+ if(b.id==='tExp'){$('tIO').value=JSON.stringify({v:1,cfg,tpl,fix});copy($('tIO').value,'已匯出並複製')}
+ if(b.id==='tImp'){try{const j=JSON.parse($('tIO').value);if(!Array.isArray(j.tpl)||j.tpl.some(t=>typeof t.n!=='string'||typeof t.id!=='string'||!good(t)))throw 0;for(const t of j.tpl){t.up=0;const i=tpl.findIndex(x=>x.id===t.id);if(i>=0)tpl[i]=t;else tpl.push(t);push(t)}for(const f of (Array.isArray(j.fix)?j.fix:[]).filter(okF)){if(fix.some(x=>x.id===f.id))continue;f.up=0;fix.push(f);pushF(f)}fList();set(j.cfg||{});$('tIO').value='';pre();tList();toast(`已匯入 ${j.tpl.length} 個範本`)}catch(e){toast('內容不是有效的匯出文字')}}});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+ if(d.c){const [o,l]=at(d.c,d.pa);o[l]=t.value;if(t.tagName==='SELECT')reCard(d.c,t);return out()}
+ if(d.p){st.pt[d.p]=t.type==='date'?t.value.replaceAll('-','/'):t.value;return out()}
+ if(d.x){st[d.x]=t.value;return out()}if(d.e){ex()[d.e]=t.value;return out()}
+ if(d.m){so(d.s).m[d.m]=t.value;return out()}if(d.n){so(d.s).f[d.f][d.n]=t.value;return out()}if(d.note){so(d.s).note=t.value;return out()}
+ if(/^o[HFPI]$/.test(t.id)){st.lock[t.id[1]]=t.value;return out()}
+ if(t.id==='oMhz')set({mhz:t.value.trim()},1);if(t.id==='oDoc')set({doc:t.value},1);if(t.id==='oPlanes')set({planes:t.checked});if(t.id==='oTec')set({tec:t.checked})});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fx').hidden)fxShow(false)});
+if(window.IntersectionObserver)new IntersectionObserver(e=>$('toOut').hidden=e[e.length-1].isIntersecting).observe($('out'));
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;for(const [k] of PART)fit($('o'+k))}});
+// ---------- 修改清單：記下要請 Claude 改的地方。雲端文件 {k:'fix',t 內容,w 位置,d 日期,v 版本,done 0|1,re 回覆}
+const fWhere=()=>[PM()?'介入':'診斷',(PM()?Pr():R()).zh,...(PM()?mine().map(x=>x.T.zh):[])].join('｜');
+function fxShow(on){$('fx').hidden=!on;$('fxB').setAttribute('aria-expanded',on);if(on){fList();$('fT').focus()}else $('fxB').focus()}
+function fList(){const n=fix.filter(f=>!f.done).length;$('fxB').textContent='修改清單'+(n?`：${n} 項待改`:'');$('fW').textContent='位置：'+fWhere();
+ $('fL').innerHTML=[...fix].sort((a,b)=>(a.done||0)-(b.done||0)).map(f=>`<div class="fi ${f.done?'done':''}"><p>${E(f.t)}</p><small><b>${f.done?'已改':'待改'}</b>　${E(f.w)}　${E(f.d)}</small>${f.re?`<p>回覆：${E(f.re)}</p>`:''}<div><button class="lk" data-fdone="${E(f.id)}">${f.done?'改回待改':'標成已改'}</button><button class="lk" data-fdel="${E(f.id)}">刪除</button></div></div>`).join('');
+ $('fS').textContent=(col?'清單存在你的 Claude 帳號。要改的時候，跟 Claude 說「看修改清單」就可以。':'清單只存在這台電腦的瀏覽器。要改的時候，按下面的按鈕複製，貼到 Claude 對話。')+`（目前版本 ${VER}）`;$('fCopy').hidden=!n}
+// ---------- 設定與範本：存在這台；在 claude.ai 開啟時同步到自己的帳號
+function opts(q){$('oStyle').innerHTML=btn(cfg.style==='prose','data-cs="prose"','段落（RMSK 範例寫法）')+btn(cfg.style==='list','data-cs="list"','逐項條列');$('oInt').innerHTML=btn(cfg.int==='C','data-ci="C"','完整')+btn(cfg.int==='L','data-ci="L"','局部');
+ $('oProbe').innerHTML=[['high-frequency linear','高頻線性'],['hockey-stick linear','曲棍球'],['curvilinear','弧形低頻']].map(([v,z])=>btn(cfg.probe.includes(v),`data-cp="${v}"`,z)).join('');if(!q){$('oMhz').value=cfg.mhz;$('oDoc').value=cfg.doc}$('oPlanes').checked=cfg.planes;$('oTec').checked=cfg.tec}
+const clean=c=>{const o={};for(const k in DEF)if(c[k]!==undefined&&typeof c[k]===typeof DEF[k]&&Array.isArray(c[k])===Array.isArray(DEF[k]))o[k]=c[k];return o};
+const good=t=>t.p?!!(PR[t.r]&&Array.isArray(t.p)&&t.p.length&&t.p.every(x=>PR[t.r].by[x.t])):!!(RG[t.r]&&t.s);
+let col=null,ct,busy=Promise.resolve(),dirty=false;
+function set(c,q){cfg={...cfg,...clean(c)};local();opts(q);out();dirty=true;clearTimeout(ct);ct=setTimeout(pushCfg,900)}
+const send=f=>busy=busy.then(f).catch(()=>sync('雲端這次沒存成功，內容仍在這台電腦。'));
+function pushCfg(){if(!col||!dirty)return;send(async()=>{const j=JSON.stringify(cfg);await col.doc('cfg').set({j});if(j===JSON.stringify(cfg))dirty=false})}
+function push(t){if(col)send(async()=>{await col.doc(t.id).set({n:t.n,r:t.r,j:JSON.stringify(t.p?{p:t.p}:{int:t.int||'',s:t.s})});t.up=1;local()})}
+function pushF(f){if(col)send(async()=>{const {id,up,...o}=f;await col.doc(id).set({k:'fix',...o});if(f.done===o.done)f.up=1;local()})}
+function drop(t){if(col)send(()=>col.doc(t.id).delete())}
+const sync=m=>$('sync').textContent=m;
+function merge(s){const L=[],F=[];for(const d of s.docs){try{const v=d.data();if(v.k==='fix'){const f={id:d.id,t:v.t,w:String(v.w||''),d:String(v.d||''),v:String(v.v||''),done:v.done?1:0,re:String(v.re||''),up:1};if(okF(f))F.push(f);continue}const j=JSON.parse(v.j);if(d.id==='cfg'){if(!dirty){cfg={...DEF,...clean(j)};if(![$('oMhz'),$('oDoc')].includes(document.activeElement))opts();out()}}else{const t={id:d.id,n:String(v.n),r:v.r,...(j.p?{p:j.p}:{int:j.int,s:j.s}),up:1};if(good(t))L.push(t)}}catch(e){}}
+ const join=(L,cur)=>{const ids=new Set(L.map(t=>t.id)),own=cur.filter(t=>!t.up&&ids.has(t.id)),wait=cur.filter(t=>!t.up&&!ids.has(t.id));return [[...L.map(t=>own.find(m=>m.id===t.id)||t),...wait],[...wait,...own]]};
+ const [T,tw]=join(L,tpl),[G,fw]=join(F.sort((a,b)=>a.id<b.id?-1:1),fix);tpl=T;fix=G;local();pre();tList();fList();return [tw,fw]}
+async function cloud(){const off='範本與設定存在這台電腦的瀏覽器。要帶到別台，用下面的匯出與匯入。';sync(off);if(!(window.claude&&window.claude.use))return;
+ try{const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]),id=user&&await user.id();if(!db||!id)return;const c=db.collection('data/users/'+id);let first=true;const tm=setTimeout(()=>sync('雲端還沒回應，先使用這台電腦存的範本。'),10000);sync('正在讀取你帳號裡的範本…');
+  c.onSnapshot(s=>{if(s.metadata.fromCache)return;clearTimeout(tm);col=c;const w=merge(s);if(first){first=false;w[0].forEach(push);w[1].forEach(pushF);pushCfg()}sync('範本與設定已同步到你的 Claude 帳號，換電腦登入打開同一個連結就有。病人內容不會上傳。')},()=>{clearTimeout(tm);col=null;sync(off);fList()})}catch(e){sync(off)}}
+function tList(){$('tList').innerHTML=tpl.map(t=>`<div class="ch"><span>${E((PR[t.r]||RG[t.r]).zh)}${t.p?'介入':''}：${E(t.n)}</span><button class="lk" data-tdel="${E(t.id)}">刪除</button></div>`).join('')}
+const start=s=>{if(s&&s.ex)st={...fresh(),...s};if(s&&s.fd)$('fT').value=s.fd;opts();tList();draw();fList();cloud()};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({...st,fd:$('fT').value,pt:{},lock:{...st.lock,H:undefined}}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+</body>
+</html>
